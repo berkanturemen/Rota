@@ -27,6 +27,8 @@ button:disabled{opacity:.5}
 <style>
 #map{position:fixed;inset:0;background:#120a16}
 .leaflet-container{font:12px Inter,sans-serif}
+.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.92) contrast(.9) saturate(.55)}
+.leaflet-top{top:env(safe-area-inset-top)}
 .leaflet-control-attribution{background:#1a0f1fcc!important;color:var(--mut)!important}
 .leaflet-control-attribution a{color:var(--acc)!important}
 </style>
@@ -413,7 +415,7 @@ const S={from:null,to:null,pick:null,G:null,gBox:null,res:null,peakMode:'auto',n
 
 const map=L.map('map',{zoomControl:false}).setView([40.195,29.06],13);
 map.attributionControl.setPosition('topright');
-L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png',{maxZoom:20,subdomains:'abcd',attribution:'© OpenStreetMap katkıcıları © CARTO'}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> katkıcıları'}).addTo(map);
 const lay=L.layerGroup().addTo(map);
 const mk={from:null,to:null,me:null};
 
