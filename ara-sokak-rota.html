@@ -416,9 +416,35 @@ function buildGraph(data){
     rn[v]=1;
   }
   Object.assign(G,{deg,rk,off,adj,indeg,br,sig,sdir,zone,rs,rn,wring,wrank,near});
-  G.snap=(a,b,mode)=>{let best=-1,bd=1e9;for(let r=1;r<=8&&best<0;r++)near(a,b,r,i=>{if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<bd){bd=d;best=i;}});return best;};
+  G.main=mainSCC(N,off,adj,G.et);
+  G.snap=(a,b,mode)=>{let best=-1,bd=1e9;for(let r=1;r<=12&&best<0;r++)near(a,b,r,i=>{if(!G.main[i])return;if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<bd){bd=d;best=i;}});return best;};
   G.nSig=sl.length;
   return G;
+}
+
+// En büyük güçlü bağlı bileşen: buradaki her düğümden diğerine gidilebilir.
+// Başlangıç/varış sadece bu bileşene oturtulur; site içi, kopuk ya da tek yön tuzağı parçalar elenir.
+function mainSCC(N,off,adj,et){
+  const index=new Int32Array(N).fill(-1),low=new Int32Array(N),onSt=new Uint8Array(N),st=new Int32Array(N),comp=new Int32Array(N).fill(-1);
+  const cs=new Int32Array(N),ci=new Int32Array(N),sizes=[];let idx=0,sp=0,nc=0;
+  for(let s=0;s<N;s++){
+    if(index[s]!==-1)continue;
+    let csp=0;cs[csp]=s;ci[csp]=off[s];index[s]=low[s]=idx++;st[sp++]=s;onSt[s]=1;csp++;
+    while(csp>0){
+      const v=cs[csp-1];
+      if(ci[csp-1]<off[v+1]){
+        const w=et[adj[ci[csp-1]++]];
+        if(index[w]===-1){index[w]=low[w]=idx++;st[sp++]=w;onSt[w]=1;cs[csp]=w;ci[csp]=off[w];csp++;}
+        else if(onSt[w]&&index[w]<low[v])low[v]=index[w];
+      }else{
+        if(low[v]===index[v]){let sz=0,w;do{w=st[--sp];onSt[w]=0;comp[w]=nc;sz++;}while(w!==v);sizes.push(sz);nc++;}
+        csp--;if(csp>0){const u=cs[csp-1];if(low[v]<low[u])low[u]=low[v];}
+      }
+    }
+  }
+  let best=0;for(let i=1;i<sizes.length;i++)if(sizes[i]>sizes[best])best=i;
+  const main=new Uint8Array(N);for(let i=0;i<N;i++)if(comp[i]===best)main[i]=1;
+  return main;
 }
 
 class Heap{
@@ -447,7 +473,7 @@ function route(G,s,t,P){
   const tc=(e1,e2)=>{
     const v=et[e1],u=ef[e1],w=et[e2];
     if(w===u)return deg[v]<=1?25:-1;
-    if(rn[v]){const r=rs.get(ew[e1]*N+v);if(r){if(r.no.has(ew[e2]))return -1;if(r.only&&!r.only.has(ew[e2]))return -1;}}
+    if(rn[v]&&!P.noRestr){const r=rs.get(ew[e1]*N+v);if(r){if(r.no.has(ew[e2]))return -1;if(r.only&&!r.only.has(ew[e2]))return -1;}}
     if(deg[v]<=2)return 0;
     const d=turnAng(G,e1,e2);let c=0;
     if(d<-35)c=P.left;else if(d>35)c=P.right;
@@ -982,9 +1008,18 @@ async function compute(points,quiet){
   let TR=null;
   if(S2.length){TR=new Float32Array(G.E);for(let e=0;e<G.E;e++){let sum=0,n=0,cl=false;for(const x of S2){const v=x.TR[e];if(v<0)cl=true;else if(v>0){sum+=v;n++;}}TR[e]=cl?-1:n?sum/n:0;}}
   PROG.set(3,'run','');await tick();
+  let note='';
   const legs=P=>{const path=[],vIdx=[];for(let i=0;i<last;i++){if(nodes[i]===nodes[i+1])continue;const r=route(G,nodes[i],nodes[i+1],P);if(!r)return null;path.push(...r);if(i+1<last)vIdx.push(path.length);}return path.length?{path,vIdx}:null;};
-  const a=legs({...params(peak),traffic:TR});if(!a)throw new Error('Rota bulunamadı.');
-  const b=legs({...stdParams(peak),traffic:TR})||a;
+  if(nodes.every((n,i)=>i===0||n===nodes[i-1]))throw new Error('Başlangıç ve varış aynı noktaya denk geliyor; daha uzak bir varış seç.');
+  // bulunamazsa sırayla gevşet: önce "kapalı yol" bilgisini yumuşat, sonra dönüş yasaklarını yok say
+  const TRsoft=TR?TR.map(v=>v<0?.05:v):null;
+  const robust=P=>{let r=legs(P);if(r)return r;
+    if(TR){r=legs({...P,traffic:TRsoft});if(r){note='Trafik verisindeki bir yol kapanması rotayı tamamen kesiyordu; o yol çok yavaş sayıldı. ';return r;}}
+    r=legs({...P,traffic:TRsoft,noRestr:true});if(r){note='Rota ancak haritadaki bir dönüş yasağı yok sayılarak bulunabildi; dönüşlerde tabelalara dikkat et. ';return r;}
+    return null;};
+  const a=robust({...params(peak),traffic:TR});
+  if(!a)throw new Error('Rota bulunamadı. Başlangıç ya da varışı ana yola daha yakın bir noktaya taşıyıp tekrar dene.');
+  const b=robust({...stdParams(peak),traffic:TR})||a;
   const mkR=r=>({path:r.path,vIdx:r.vIdx,pts:coords(G,r.path),stats:stats(G,r.path,peak,TR),...steps(G,r.path,r.vIdx)});
   const A=mkR(a),B=mkR(b);
   const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=points[0],d=points[last];
@@ -997,7 +1032,7 @@ async function compute(points,quiet){
   // her kaynakla iki rotanın süresini ayrı ölç
   PROG.set(4,'run','');
   const per=S2.map(x=>({name:x.name,a:stats(G,A.path,peak,x.TR).T,b:stats(G,B.path,peak,x.TR).T}));
-  const R={A,B,G,srcs:S2,errs,per,peak,same:A.path.length===B.path.length&&A.path.every((e,i)=>e===B.path[i])};
+  const R={note,A,B,G,srcs:S2,errs,per,peak,same:A.path.length===B.path.length&&A.path.every((e,i)=>e===B.path[i])};
   R.verdict=decide(R);
   PROG.set(4,'ok',R.verdict.rec==='A'?'ara sokak':'standart');
   return R;
@@ -1059,7 +1094,7 @@ function show(R,noScroll){
   $('recA').hidden=v.rec!=='A';$('recB').hidden=v.rec!=='B';
   selectRoute(S.sel,true);
   const ti=R.srcs.length?`Canlı trafik ${R.srcs.map(x=>x.name).join(' + ')}, ${new Date(Math.min(...R.srcs.map(x=>x.t))).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} itibarıyla. `:'Canlı trafik yok. ';
-  $('gNote').textContent=ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
+  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
   const out=$('out');if(!noScroll){out.hidden=true;void out.offsetWidth;}out.hidden=false;
   if(!noScroll)setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'start'}),120);
 }
@@ -1092,7 +1127,8 @@ async function runCalc(){
   if(!S.from||!S.to){st(!S.from?'Önce başlangıç noktasını seç.':'Önce varış noktasını seç.',1);return;}
   st('');
   try{const R=await compute([S.from,...S.vias,S.to]);S.res=R;S.sel=R.verdict.rec;PROG.end(true);show(R);if(map)draw(R);}
-  catch(e){const i=[...$('psteps').children].findIndex(x=>x.className==='run');if(i>=0)PROG.set(i,'err','hata');PROG.end(false);st(e.message||String(e),1);}
+  catch(e){const i=[...$('psteps').children].findIndex(x=>x.className==='run');if(i>=0)PROG.set(i,'err','hata');PROG.end(false);
+    const m=e&&e.message||String(e);st(/^(TypeError|RangeError|ReferenceError)/.test(e&&e.name)?'Beklenmeyen hata: '+m+' (bu mesajın ekran görüntüsünü gönder)':m,1);}
 }
 $('go').addEventListener('click',runCalc);
 
