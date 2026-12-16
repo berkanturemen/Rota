@@ -202,6 +202,9 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .navl{margin:14px 4px 8px;font-size:13px;font-weight:600;color:var(--mut)}
 .grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 .grid3 .btn{min-height:56px;font-size:16px;position:relative}
+.parts{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:10px}
+.parts:empty{display:none}
+.parts .btn{min-height:50px;font-size:15px}
 .grid3 .btn[data-pref=true]::after{content:"";position:absolute;top:8px;right:8px;width:7px;height:7px;border-radius:50%;background:var(--bord)}
 .note{color:var(--mut);font-size:14px;margin:0 4px 14px}
 details.card{padding:0 16px}
@@ -236,6 +239,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button class="btn secondary rp" data-app="yandex">Yandex</button>
 </div>
 <p id="navFit" class="sm" style="--i:3;margin:8px 4px 0"></p>
+<div id="parts" class="parts" style="--i:3"></div>
 <div class="grid2" style="--i:4">
 <button id="showMap" class="btn secondary rp">Haritada gör</button>
 <button id="gpx" class="btn secondary rp">GPX indir</button>
@@ -780,6 +784,45 @@ function fitWaypoints(G,path,P,fixed,max){
   return {idx:anchors.slice(1,-1),pts:anchors.slice(1,-1).map(i=>fx.includes(i)?[G.lat[nA[i]],G.lon[nA[i]]]:pt(i)),match:cum[last]?Math.min(1,ok/cum[last]):1};
 }
 
+// Tek link, en fazla 9 nokta: önce sabit noktalar (ara duraklar + kritik sapmalar), sonra Google tipi rotadan
+// ayrıldığımız dönüşler, sonra diğer dönüşler; nokta kalırsa en uzun boşluklara. Nokta dönüşten ~40 m sonra,
+// girilen sokağın içine konur ki uygulama o sokağa girmek zorunda kalsın.
+function pinWaypoints(R,otherPts,fixed,max){
+  const cum=R.cum,P=R.pts,total=cum[cum.length-1];
+  const at2pt=d=>{d=Math.max(0,Math.min(total,d));let i=1;while(i<cum.length-1&&cum[i]<d)i++;const f=(d-cum[i-1])/((cum[i]-cum[i-1])||1);return [P[i-1][0]+(P[i][0]-P[i-1][0])*f,P[i-1][1]+(P[i][1]-P[i-1][1])*f];};
+  const kx=Math.cos(P[0][0]*Math.PI/180)*111320,ky=110540;
+  const dist=p=>{let m=1e9;for(let i=1;i<otherPts.length;i++){const a=otherPts[i-1],b=otherPts[i],ax=a[1]*kx,ay=a[0]*ky,dx=b[1]*kx-ax,dy=b[0]*ky-ay,l=dx*dx+dy*dy,px=p[1]*kx,py=p[0]*ky;let t=l?((px-ax)*dx+(py-ay)*dy)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+t*dx-px,ay+t*dy-py);if(d<m)m=d;if(m<30)break;}return m;};
+  const chosen=fixed.slice(0,max).map(c=>({...c}));
+  const near=(at,gap)=>chosen.some(c=>Math.abs(c.at-at)<gap);
+  const st=R.steps.filter(s=>s.t!=='start'&&s.t!=='arrive'&&s.t!=='via');
+  const cands=[];
+  st.forEach((s,k)=>{
+    const next=k+1<st.length?st[k+1].at:total,at=s.at+Math.max(8,Math.min(40,(next-s.at)/2));
+    if(at<50||total-at<50)return;
+    const p=at2pt(at);let sc=1;
+    if(s.t==='turn'||s.t==='sharp')sc+=1.5;else if(s.t==='ring')sc+=1;else if(s.t==='slight')sc+=.5;
+    if(dist(p)>30)sc+=3;
+    cands.push({at,p,sc});
+  });
+  cands.sort((a,b)=>b.sc-a.sc||a.at-b.at);
+  for(const gap of [120,60])for(const c of cands){if(chosen.length>=max)break;if(!chosen.includes(c)&&!near(c.at,gap))chosen.push(c);}
+  while(chosen.length<max){
+    const ats=[0,...chosen.map(c=>c.at).sort((a,b)=>a-b),total];let g=-1,gi=0;
+    for(let i=1;i<ats.length;i++)if(ats[i]-ats[i-1]>g){g=ats[i]-ats[i-1];gi=i;}
+    if(g<200)break;
+    const at=(ats[gi-1]+ats[gi])/2;chosen.push({at,p:at2pt(at)});
+  }
+  return chosen.sort((a,b)=>a.at-b.at);
+}
+// Verilen noktalarla Google tipi rotanın bizim rotayı ne kadar izleyeceği (tahmin)
+function matchFor(G,path,P,idx){
+  const nA=[G.ef[path[0]],...Array.from(path,e=>G.et[e])],last=nA.length-1,onA=new Set(path);
+  const an=[0,...[...new Set(idx)].filter(i=>i>0&&i<last).sort((a,b)=>a-b),last];let ok=0,tot=0;
+  for(const e of path)tot+=G.el[e];
+  for(let k=0;k+1<an.length;k++){if(nA[an[k]]===nA[an[k+1]])continue;const r=route(G,nA[an[k]],nA[an[k+1]],P);if(r)for(const e of r)if(onA.has(e))ok+=G.el[e];}
+  return tot?Math.min(1,ok/tot):1;
+}
+
 function toGpx(pts,name){
   const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ara Sokak Rota" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(name)}</name></metadata>\n<trk><name>${esc(name)}</name><trkseg>\n${pts.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"/>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`;
@@ -1054,10 +1097,16 @@ async function compute(points,quiet){
   const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=points[0],d=points[last];
   const gurl=w=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f([o.lat,o.lon])+'&destination='+f([d.lat,d.lon])+(w.length?'&waypoints='+encodeURIComponent(w.map(f).join('|')):'');
   PROG.set(3,'run','ara noktalar');await tick();
-  const fit=R0=>fitWaypoints(G,R0.path,{...stdParams(peak),traffic:TR},R0.vIdx,9);
-  const fa=R.same?{idx:a.vIdx,match:1}:fit(A);
-  A.wps=fa.pts||fa.idx.map(i=>A.pts[i]);A.fit=fa.match;A.gUrl=gurl(A.wps);
-  B.wps=b.vIdx.map(i=>B.pts[i]);B.fit=1;B.gUrl=gurl(B.wps);
+  // tek link, 9 nokta: önce kritik sapmalar, sonra dönüşler
+  const PG={...stdParams(peak),traffic:TR};
+  const pinR=(R0,other)=>{
+    const fa=fitWaypoints(G,R0.path,PG,R0.vIdx,9);
+    const fixed=R0.vIdx.map(i=>({at:R0.cum[i],p:R0.pts[i]})).concat(fa.idx.filter(i=>!R0.vIdx.includes(i)).map(i=>({at:R0.cum[i]-G.el[R0.path[i-1]]/2,p:fa.pts[fa.idx.indexOf(i)]})));
+    const pins=pinWaypoints(R0,other,fixed,MAXW);
+    const idx=pins.map(c=>{let i=1;while(i<R0.cum.length-1&&R0.cum[i]<c.at)i++;return i;});
+    R0.wps=pins.map(c=>c.p);R0.fit=matchFor(G,R0.path,PG,idx);R0.gUrl=gurl(R0.wps);
+  };
+  pinR(A,B.pts);pinR(B,A.pts);
   A.nVia=B.nVia=a.vIdx.length;A.ends=B.ends=[[o.lat,o.lon],[d.lat,d.lon]];
   PROG.set(3,'ok','2 rota');
   // her kaynakla iki rotanın süresini ayrı ölç
@@ -1133,29 +1182,70 @@ function selectRoute(r,silent){
   S.sel=r;const R=S.res;if(!R)return;
   document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.r===r)));
   const sel=R[r];
-  const nw=sel.wps.length,fp=Math.round((sel.fit||1)*100);
-  $('navFit').textContent=r==='B'&&!nw?'Standart rota ara nokta olmadan gönderilir.':`${nw} ara nokta ile gönderilir · tahmini uyum %${fp}.`+(fp<90?' Birebir takip için Sür\'ü kullan.':'')+(nw?' Google ara noktaları durak olarak sayar.':'');
+  renderParts();
   $('driveL').textContent=r==='A'?'Sür · ara sokak':'Sür · standart rota';
   const ol=$('stepList');ol.textContent='';
   for(const s of sel.steps){const li=document.createElement('li');li.textContent=stepText(s);const sm=document.createElement('small');sm.textContent=km(s.at);li.appendChild(sm);ol.appendChild(li);}
   if(map)draw(R);if(!silent)buzz();
 }
 document.querySelectorAll('[data-r]').forEach(b=>b.addEventListener('click',()=>selectRoute(b.dataset.r)));
-// seçili rotayı Google / Apple / Yandex'e ara noktalarla gönder
-function appUrls(rt){
-  const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),[o,d]=rt.ends,w=rt.wps;
+// ---------- navigasyon uygulamasına gönderme: her dönüşü pinle, gerekirse bölümlere ayır ----------
+const MAXW=9; // Google: bir rota linkinde en fazla 9 ara nokta
+function pointAt(rt,dist){const C=rt.cum,P=rt.pts;let i=1;while(i<C.length-1&&C[i]<dist)i++;const a=C[i-1],b=C[i],t=b>a?Math.min(1,Math.max(0,(dist-a)/(b-a))):0;return [P[i-1][0]+(P[i][0]-P[i-1][0])*t,P[i-1][1]+(P[i][1]-P[i-1][1])*t];}
+function turnPins(rt){
+  const total=rt.cum[rt.cum.length-1],raw=[];
+  // her dönüşten 35 m sonrasına, yeni sokağın üstüne pin: Google o dönüşü yapmak zorunda kalsın
+  for(const st of rt.steps)if(['turn','sharp','slight','ring'].includes(st.t)){const at=Math.min(st.at+35,total);raw.push({at,p:pointAt(rt,at)});}
+  for(const x of rt.fitAt||[])raw.push(x);
+  for(const st of rt.steps)if(st.t==='via')raw.push({at:st.at,p:[st.lat,st.lon],via:true});
+  raw.sort((a,b)=>a.at-b.at);
+  const out=[];let prev=0;
+  const fill=to=>{while(to-prev>500){prev+=400;out.push({at:prev,p:pointAt(rt,prev)});}};
+  for(const x of raw){
+    if(!x.via&&(x.at<60||x.at>total-60))continue;
+    fill(x.at);
+    const l=out[out.length-1];if(l&&x.at-l.at<50){if(x.via)out[out.length-1]=x;continue;}
+    out.push(x);prev=x.at;
+  }
+  fill(total-60);
+  return out;
+}
+function makeParts(rt){
+  if(rt.parts)return rt.parts;
+  const total=rt.cum[rt.cum.length-1];
+  rt.parts=[{o:{p:rt.ends[0],at:0},w:rt.wps.map(p=>({p})),d:{p:rt.ends[1],at:total}}];rt.nPins=rt.wps.length;return rt.parts;
+}
+function partUrls(pt){
+  const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=pt.o.p,d=pt.d.p,w=pt.w.map(x=>x.p);
+  const google='https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f(o)+'&destination='+f(d)+(w.length?'&waypoints='+encodeURIComponent(w.map(f).join('|')):'');
   const apple='https://maps.apple.com/directions?source='+f(o)+w.map(p=>'&waypoint='+f(p)).join('')+'&destination='+f(d)+'&mode=driving';
   const rtext=[o,...w,d].map(f).join('~');
-  return {google:rt.gUrl,apple,yandex:'yandexmaps://maps.yandex.com/?rtext='+rtext+'&rtt=auto',yandexWeb:'https://yandex.com.tr/maps/?rtext='+rtext+'&rtt=auto'};
+  return {google,apple,yandex:'yandexmaps://maps.yandex.com/?rtext='+rtext+'&rtt=auto',yandexWeb:'https://yandex.com.tr/maps/?rtext='+rtext+'&rtt=auto'};
+}
+function openPart(k){
+  const rt=S.res[S.sel],parts=makeParts(rt),pt=parts[k];if(!pt)return;
+  const u=partUrls(pt);rt.opened=rt.opened||new Set();rt.opened.add(k);renderParts();
+  if(S.app==='yandex'){location.href=u.yandex;setTimeout(()=>{if(!document.hidden)location.href=u.yandexWeb;},1600);}
+  else location.href=u[S.app];
+}
+function renderParts(){
+  const rt=S.res&&S.res[S.sel];const box=$('parts');box.textContent='';if(!rt)return;
+  const parts=makeParts(rt);
+  const fp=Math.round((rt.fit||1)*100);
+  $('navFit').textContent=(rt.nPins?`${rt.nPins} noktayla sabitlendi (önce dönüşler) · tahmini uyum %${fp}.`:'Rota kısa olduğu için ara nokta gerekmedi.')+(fp<90?' Birebir takip için Sür\'ü kullan.':'')+(rt.nPins?' Uygulama bu noktaları durak olarak sayar.':'');
+  if(parts.length<2)return;
+  parts.forEach((pt,k)=>{const b=document.createElement('button');b.className='btn secondary rp part';const done=rt.opened&&rt.opened.has(k);
+    b.textContent=`${done?'✓ ':''}${k+1}. bölüm · ${km(pt.d.at-pt.o.at)}`;b.addEventListener('click',()=>openPart(k));box.appendChild(b);});
 }
 S.app=store.get('app','google');
 const markApp=()=>document.querySelectorAll('[data-app]').forEach(b=>b.dataset.pref=String(b.dataset.app===S.app));
 markApp();
 document.querySelectorAll('[data-app]').forEach(b=>b.addEventListener('click',()=>{
-  if(!S.res)return;const a=b.dataset.app,u=appUrls(S.res[S.sel]);S.app=a;store.set('app',a);markApp();
-  if(a==='yandex'){location.href=u.yandex;setTimeout(()=>{if(!document.hidden)location.href=u.yandexWeb;},1600);}
-  else location.href=u[a];
+  if(!S.res)return;S.app=b.dataset.app;store.set('app',S.app);markApp();
+  const rt=S.res[S.sel],n=makeParts(rt).length;let k=0;if(rt.opened)while(k<n-1&&rt.opened.has(k))k++;
+  openPart(k);
 }));
+
 async function runCalc(){
   if(!S.from||!S.to){st(!S.from?'Önce başlangıç noktasını seç.':'Önce varış noktasını seç.',1);return;}
   st('');
