@@ -235,6 +235,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button class="btn secondary rp" data-app="apple">Apple</button>
 <button class="btn secondary rp" data-app="yandex">Yandex</button>
 </div>
+<p id="navFit" class="sm" style="--i:3;margin:8px 4px 0"></p>
 <div class="grid2" style="--i:4">
 <button id="showMap" class="btn secondary rp">Haritada gör</button>
 <button id="gpx" class="btn secondary rp">GPX indir</button>
@@ -463,13 +464,13 @@ function turnAng(G,e1,e2){return ((G.br[e2]-G.br[e1]+540)%360)-180;} // + sağ, 
 function route(G,s,t,P){
   const {E,ef,et,ew,el,off,adj,deg,rk,sig,zone,rs,rn,wrank,W,N}=G;
   if(s===t)return null;
-  const cost=new Float64Array(E),T=P.traffic;
-  for(let e=0;e<E;e++){
+  const T=P.traffic;let cost=P._cost;
+  if(!cost){cost=P._cost=new Float64Array(E);for(let e=0;e<E;e++){
     const w=W[ew[e]],C=CLS[CN[w.c]],t=T?T[e]:0;
     if(t<0){cost[e]=Infinity;continue;}           // yol kapalı
     const v=w.sp/3.6*(t>0?t:(P.peak?C[1]:1));      // canlı veri varsa gerçek hız oranı, yoksa pik varsayımı
     cost[e]=el[e]/v*(1+P.pref*C[2])*w.mul;
-  }
+  }}
   const tc=(e1,e2)=>{
     const v=et[e1],u=ef[e1],w=et[e2];
     if(w===u)return deg[v]<=1?25:-1;
@@ -751,6 +752,34 @@ function mbSegs(feats,z,x,y){
   }
   return segs;
 }
+// Google/Apple/Yandex'e gönderilecek ara noktaları akıllı yerleştir:
+// ara noktalar arasında "Google tipi" rotanın nereden sapacağını tahmin et, sapmanın hemen sonrasına,
+// bizim rotanın ara sokağında blok ortasına bir nokta koy; nokta bitene ya da rota oturana kadar tekrarla.
+function fitWaypoints(G,path,P,fixed,max){
+  const nA=[G.ef[path[0]],...Array.from(path,e=>G.et[e])],last=nA.length-1;
+  const cum=[0];for(let k=0;k<path.length;k++)cum.push(cum[k]+G.el[path[k]]);
+  const onA=new Set(path),memo=new Map();
+  const leg=(a,b)=>{const k=a+'_'+b;if(!memo.has(k))memo.set(k,nA[a]===nA[b]?[]:(route(G,nA[a],nA[b],P)||null));return memo.get(k);};
+  const stays=(a,b)=>{const r=leg(a,b);if(!r)return false;for(const e of r)if(!onA.has(e))return false;return true;};
+  const fx=[...new Set([0,...fixed.filter(i=>i>0&&i<last),last])].sort((a,b)=>a-b);
+  const picks=[];let budget=max-(fx.length-2);
+  for(let s=0;s+1<fx.length;s++){
+    let a=fx[s];const b=fx[s+1];
+    while(budget>0&&!stays(a,b)){
+      // Google tipi rotanın bizim rotadan ayrılmadan gidebildiği en uzak nokta (ikili arama)
+      let lo=a+1,hi=b-1,best=a+1;
+      while(lo<=hi){const m=(lo+hi)>>1;if(stays(a,m)){best=m;lo=m+1;}else hi=m-1;}
+      if(best<=a)best=a+1;if(best>=b)break;
+      picks.push(best);budget--;a=best;
+    }
+  }
+  const anchors=[...new Set([...fx,...picks])].sort((x,y)=>x-y);
+  let ok=0;for(let k=0;k+1<anchors.length;k++){const r=leg(anchors[k],anchors[k+1]);if(r)for(const e of r)if(onA.has(e))ok+=G.el[e];}
+  // noktayı kavşağa değil, oraya giden sokağın ortasına koy (Google yan sokağa oturtmasın)
+  const pt=i=>{const e=path[i-1],a=G.ef[e],b=G.et[e];return [(G.lat[a]+G.lat[b])/2,(G.lon[a]+G.lon[b])/2];};
+  return {idx:anchors.slice(1,-1),pts:anchors.slice(1,-1).map(i=>fx.includes(i)?[G.lat[nA[i]],G.lon[nA[i]]]:pt(i)),match:cum[last]?Math.min(1,ok/cum[last]):1};
+}
+
 function toGpx(pts,name){
   const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
   return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ara Sokak Rota" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(name)}</name></metadata>\n<trk><name>${esc(name)}</name><trkseg>\n${pts.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"/>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`;
@@ -1021,18 +1050,20 @@ async function compute(points,quiet){
   if(!a)throw new Error('Rota bulunamadı. Başlangıç ya da varışı ana yola daha yakın bir noktaya taşıyıp tekrar dene.');
   const b=robust({...stdParams(peak),traffic:TR})||a;
   const mkR=r=>({path:r.path,vIdx:r.vIdx,pts:coords(G,r.path),stats:stats(G,r.path,peak,TR),...steps(G,r.path,r.vIdx)});
-  const A=mkR(a),B=mkR(b);
+  const A=mkR(a),B=mkR(b),R={same:A.path.length===B.path.length&&A.path.every((e,i)=>e===B.path[i])};
   const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=points[0],d=points[last];
   const gurl=w=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f([o.lat,o.lon])+'&destination='+f([d.lat,d.lon])+(w.length?'&waypoints='+encodeURIComponent(w.map(f).join('|')):'');
-  let wps=gWaypoints(A.pts,B.pts,9).concat(a.vIdx.map(i=>({i,p:A.pts[i],len:1e12}))).sort((x,y)=>y.len-x.len).slice(0,9).sort((x,y)=>x.i-y.i);
-  A.wps=wps.map(w=>w.p);A.gUrl=gurl(A.wps);
-  B.wps=b.vIdx.map(i=>B.pts[i]);B.gUrl=gurl(B.wps);
+  PROG.set(3,'run','ara noktalar');await tick();
+  const fit=R0=>fitWaypoints(G,R0.path,{...stdParams(peak),traffic:TR},R0.vIdx,9);
+  const fa=R.same?{idx:a.vIdx,match:1}:fit(A);
+  A.wps=fa.pts||fa.idx.map(i=>A.pts[i]);A.fit=fa.match;A.gUrl=gurl(A.wps);
+  B.wps=b.vIdx.map(i=>B.pts[i]);B.fit=1;B.gUrl=gurl(B.wps);
   A.nVia=B.nVia=a.vIdx.length;A.ends=B.ends=[[o.lat,o.lon],[d.lat,d.lon]];
   PROG.set(3,'ok','2 rota');
   // her kaynakla iki rotanın süresini ayrı ölç
   PROG.set(4,'run','');
   const per=S2.map(x=>({name:x.name,a:stats(G,A.path,peak,x.TR).T,b:stats(G,B.path,peak,x.TR).T}));
-  const R={note,A,B,G,srcs:S2,errs,per,peak,same:A.path.length===B.path.length&&A.path.every((e,i)=>e===B.path[i])};
+  Object.assign(R,{note,A,B,G,srcs:S2,errs,per,peak});
   R.verdict=decide(R);
   PROG.set(4,'ok',R.verdict.rec==='A'?'ara sokak':'standart');
   return R;
@@ -1102,6 +1133,8 @@ function selectRoute(r,silent){
   S.sel=r;const R=S.res;if(!R)return;
   document.querySelectorAll('[data-r]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.r===r)));
   const sel=R[r];
+  const nw=sel.wps.length,fp=Math.round((sel.fit||1)*100);
+  $('navFit').textContent=r==='B'&&!nw?'Standart rota ara nokta olmadan gönderilir.':`${nw} ara nokta ile gönderilir · tahmini uyum %${fp}.`+(fp<90?' Birebir takip için Sür\'ü kullan.':'')+(nw?' Google ara noktaları durak olarak sayar.':'');
   $('driveL').textContent=r==='A'?'Sür · ara sokak':'Sür · standart rota';
   const ol=$('stepList');ol.textContent='';
   for(const s of sel.steps){const li=document.createElement('li');li.textContent=stepText(s);const sm=document.createElement('small');sm.textContent=km(s.at);li.appendChild(sm);ol.appendChild(li);}
@@ -1138,11 +1171,26 @@ async function geocode1(q){
   if(!r.length&&!/bursa/i.test(q))r=await getJSON(NOM+encodeURIComponent(q+' Bursa')+'&limit=1','Adres arama (Nominatim)');
   return r.length?{lat:+r[0].lat,lon:+r[0].lon}:null;
 }
+// iPhone linki taşırken çift kodlayabiliyor, şemayı atabiliyor ya da yönlendirme sarmalına koyabiliyor: hepsini düzelt
+function normLink(t){
+  t=String(t||'').trim();
+  for(let i=0;i<4&&(/%25[0-9a-f]{2}/i.test(t)||/^https?%3A/i.test(t)||/%3A%2F%2F/i.test(t));i++){try{t=decodeURIComponent(t);}catch(e){break;}}
+  t=t.replace(/^comgooglemaps(?:-x-callback)?:\/\/\/?\??/i,'https://www.google.com/maps?');
+  t=t.replace(/^yandexmaps:\/\/[^?]*\?/i,'https://yandex.com.tr/maps/?');
+  t=t.replace(/^maps:\/\/\/?\??/i,'https://maps.apple.com/?');
+  for(let i=0;i<2;i++){
+    const w=t.match(/^https?:\/\/(?:consent\.google\.[a-z.]+|(?:www\.)?google\.[a-z.]+\/url)[^\s]*?[?&](?:continue|url|q)=([^&\s]+)/i);
+    if(w){try{t=decodeURIComponent(w[1]);}catch(e){t=w[1];}}
+  }
+  if(!/https?:\/\//i.test(t)&&/(google\.|goo\.gl|maps\.apple|yandex\.)/i.test(t))t='https://'+t.replace(/^[^a-z0-9]+/i,'');
+  return t;
+}
 async function importLink(text){
+  const raw=String(text||'');text=normLink(raw);
   const r=parseGmaps(text);
-  if(!r){st('Bu bir Google, Apple ya da Yandex harita linki gibi görünmüyor.',1);return;}
+  if(!r){st('Bu bir Google, Apple ya da Yandex harita linki gibi görünmüyor. Gelen: '+(raw.trim().slice(0,160)||'(boş)')+' — bu mesajın ekran görüntüsünü gönder.',1);return;}
   if(r.short){st('Bu kısa bir link. "Ara Sokak" kestirmesiyle paylaşırsan otomatik açılır; ya da linki Safari\'de açıp adres çubuğundaki uzun hali yapıştır.',1);return;}
-  if(r.err){st(r.err,1);return;}
+  if(r.err){st(r.err+' Gelen: '+text.slice(0,160),1);return;}
   try{
     st('Link okunuyor…');const pts=[];
     for(const p of r.pts){
