@@ -99,6 +99,22 @@ h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:
 </section>
 
 <style>
+.places{display:flex;gap:8px;overflow-x:auto;margin:-4px -16px 14px;padding:2px 16px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.places::-webkit-scrollbar{display:none}
+.place{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--card);box-shadow:var(--shadow);font-weight:600;font-size:15px;color:var(--ink);display:flex;align-items:center;gap:7px;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;transition:background .2s,color .2s}
+.place svg{width:16px;height:16px;color:var(--bord)}
+.place.add{background:var(--field);box-shadow:none;color:var(--mut);font-weight:500}
+.place.add svg{color:var(--mut)}
+.place.del{background:var(--bad);color:#fff}
+.place.del svg{color:#fff}
+.pform{display:flex;gap:8px;margin:-6px 0 14px;animation:fadeUp .25s var(--ease) both}
+.pform input{flex:1;min-width:0;min-height:50px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--shadow);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
+.pform .btn{width:auto;min-height:50px}
+</style>
+<div id="places" class="places" aria-label="Kayıtlı yerler"></div>
+<div id="pForm" class="pform" hidden><input id="pName" type="text" placeholder="Ad: Ev, Ofis, Adliye…" maxlength="18" autocomplete="off" enterkeyhint="done"><button id="pSave" class="btn primary rp">Kaydet</button></div>
+
+<style>
 .gwrap{margin:0 0 14px}
 .gman{display:flex;gap:8px;margin-top:10px;animation:fadeUp .25s var(--ease) both}
 .gman input{flex:1;min-height:52px;border-radius:14px;border:0;background:var(--card);box-shadow:var(--shadow);padding:0 14px;font:inherit;font-size:16px;color:var(--ink)}
@@ -262,11 +278,28 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button id="dl" class="btn secondary rp">Bursa merkezini indir</button>
 <p id="dlS" class="sm"></p>
 </details>
+<style>
+.lgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0 0 12px}
+.lgrid div{background:var(--field);border-radius:12px;padding:10px 12px}
+.lgrid b{display:block;font-size:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums}
+.lgrid small{color:var(--mut);font-size:13px}
+.trips{list-style:none;margin:0 0 12px;padding:0;font-size:14px}
+.trips li{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid var(--line);color:var(--ink)}
+.trips li:last-child{border-bottom:0}
+.trips span{color:var(--mut)}
+.btn.danger{background:var(--field);color:var(--bad)}
+</style>
+<details class="card list" id="learnBox"><summary>Sürüşlerinden öğrenilenler</summary>
+<div id="learnOut"></div>
+<button id="learnReset" class="btn danger rp" hidden>Öğrenilenleri sıfırla</button>
+</details>
 <details class="card"><summary>Nasıl çalışır</summary>
 <p>Yol ağı ve trafik ışıkları OpenStreetMap'ten gelir. Her ışığa seçtiğin kadar saniye ceza, ana caddelere ek maliyet verilir; aynı kavşaktaki ışıklar tek ışık sayılır.</p>
 <p>Canlı trafik açıksa yolların anlık hızı TomTom ve Mapbox'tan ayrı ayrı alınır; rota iki kaynağın ortalamasıyla çizilir, kapalı yollar rotaya girmez. Ara sokaklarda genelde trafik verisi yoktur; oralarda pik saat varsayımı kullanılır.</p>
-<p>Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına ortalama 28 sn (pik saatte 45 sn) bekleme eklenir. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
+<p>Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına bekleme eklenir: başta ortalama 28 sn (pik saatte 45 sn), "Sür"ü kullandıkça senin ölçtüğün gerçek beklemeler. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
 <p>Google Haritalar, Apple Haritalar ya da Yandex linki yapıştırırsan başlangıç, ara duraklar ve varış oradan alınır. Kısa linkleri en pratik "Ara Sokak" kestirmesi açar; kestirmesiz kullanımda kısa link önce Safari'de açılıp uzun hali kopyalanmalı.</p><p>Navigasyon butonları seçili rotayı ara noktalarla Google, Apple ya da Yandex'e gönderir. Bu uygulamalar ara noktaları durak olarak görür ve aralarda kendi yolunu seçebilir; rotaya birebir uymak için "Sür"ü kullan. Apple linki iOS 18.4 ve sonrasını ister.</p>
+<p>Öğrenme: "Sür" ile gittiğin her yolda, her ışıkta gerçekte kaç saniye durduğun ve yol türlerinde gerçek hızın kaydedilir. Bir ışık en az 2 kez ölçülünce kendi süresi, toplam 8 ölçümden sonra genel ortalaman kullanılır. Uzun bekleten ışıklardan rota daha çok kaçar. Veriler sadece bu telefonda kalır.</p>
+<p>Işık düzeltme: haritada "Işıklar"a bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
 </details>
 </main>
 
@@ -298,7 +331,8 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 </style>
 <div id="mapSheet" class="mapsheet" aria-hidden="true">
 <div id="map" aria-label="Harita"></div>
-<div class="maptop" id="mapTop"><button id="mapClose" class="pill rp">Kapat</button><span id="mapTitle"></span><button id="mapFit" class="pill rp" hidden>Rota</button></div>
+<div class="maptop" id="mapTop"><button id="mapClose" class="pill rp">Kapat</button><span id="mapTitle"></span><button id="mapFit" class="pill rp" hidden>Rota</button><button id="sigFix" class="pill rp" hidden>Işıklar</button></div>
+<div id="fixHint" class="legend" hidden><span id="fixTxt">Işığa dokun: kaldır · eksik ışığın kavşağına dokun: ekle</span></div>
 <div id="legend" class="legend" hidden><span><i style="background:var(--bord)"></i>Ara sokak</span><span><i style="background:var(--khakiMid)"></i>Standart</span><span><i style="background:var(--sig);width:8px;height:8px;border-radius:50%"></i>Işık</span><span id="lgT"><i style="background:var(--bad)"></i><b id="lgTn" style="font-weight:400">Sıkışık</b></span></div>
 <div id="navTop" hidden><svg id="navArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 39 21H29v23H19V21H9z"/></svg><div><div id="navDist" class="nd"></div><div id="navTxt"></div></div></div>
 <div id="navBot" hidden><span id="navRem"></span><button id="navMute" class="btn secondary rp">Ses açık</button><button id="navEnd" class="btn primary rp">Bitir</button></div>
@@ -395,13 +429,8 @@ function buildGraph(data){
   const CS=0.001,grid=new Map();
   for(let i=0;i<N;i++){const k=Math.floor(G.lat[i]/CS)*100000+Math.floor(G.lon[i]/CS);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i);}
   const near=(a,b,r,fn)=>{const ci=Math.floor(a/CS),cj=Math.floor(b/CS);for(let di=-r;di<=r;di++)for(let dj=-r;dj<=r;dj++){const L=grid.get((ci+di)*100000+cj+dj);if(L)for(const i of L)fn(i);}};
-  // aynı kavşaktaki ışıkları kümele (45 m), kümeye 30 m içindeki düğümleri "kavşak bölgesi" say
-  const sl=[];for(let i=0;i<N;i++)if(sig[i])sl.push(i);
-  const par=new Map(sl.map(i=>[i,i]));
-  const find=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x);}return x;};
-  for(const s of sl)near(G.lat[s],G.lon[s],1,j=>{if(j!==s&&sig[j]&&hav(G.lat[s],G.lon[s],G.lat[j],G.lon[j])<45){const a=find(s),b=find(j);if(a!==b)par.set(a,b);}});
-  const zone=new Int32Array(N).fill(-1),zd=new Float32Array(N).fill(1e9);
-  for(const s of sl){const c=find(s);near(G.lat[s],G.lon[s],1,j=>{const d=hav(G.lat[s],G.lon[s],G.lat[j],G.lon[j]);if(d<30&&d<zd[j]){zd[j]=d;zone[j]=c;}});}
+  Object.assign(G,{sig,sdir,sig0:sig.slice(),sdir0:sdir.slice(),near,deg});
+  applySigFixes(G);computeZones(G);
   // dönüş yasakları (via = düğüm)
   const wIdx=new Map(W.map((w,i)=>[w.id,i])),rs=new Map(),rn=new Uint8Array(N);
   for(const e of els){
@@ -420,10 +449,9 @@ function buildGraph(data){
     if(no)o.no.add(to);else(o.only||(o.only=new Set())).add(to);
     rn[v]=1;
   }
-  Object.assign(G,{deg,rk,off,adj,indeg,br,sig,sdir,zone,rs,rn,wring,wrank,near});
+  Object.assign(G,{rk,off,adj,indeg,br,rs,rn,wring,wrank});
   G.main=mainSCC(N,off,adj,G.et);
   G.snap=(a,b,mode)=>{let best=-1,bd=1e9;for(let r=1;r<=12&&best<0;r++)near(a,b,r,i=>{if(!G.main[i])return;if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<bd){bd=d;best=i;}});return best;};
-  G.nSig=sl.length;
   return G;
 }
 
@@ -452,6 +480,37 @@ function mainSCC(N,off,adj,et){
   return main;
 }
 
+// ---------- kullanıcı düzeltmeleri ve öğrenilen değerler (arayüz tarafından ayarlanır) ----------
+let SIGFIX={add:[],del:[]},LEARN={cls:{},sig:new Map(),avg:[null,null]};
+function setSigFix(f){SIGFIX={add:(f&&f.add)||[],del:(f&&f.del)||[]};}
+function setLearn(l){LEARN=l||{cls:{},sig:new Map(),avg:[null,null]};}
+const sigKey=(G,n)=>G.lat[n].toFixed(4)+','+G.lon[n].toFixed(4);
+// Kullanıcının "burada ışık yok / var" düzeltmeleri; önce kaldırmalar, sonra eklemeler
+function applySigFixes(G){
+  G.sig.set(G.sig0);G.sdir.set(G.sdir0);
+  for(const [la,lo] of SIGFIX.del)G.near(la,lo,1,j=>{if(G.sig[j]&&hav(la,lo,G.lat[j],G.lon[j])<25)G.sig[j]=0;});
+  for(const [la,lo] of SIGFIX.add){let b=-1,bd=30;G.near(la,lo,1,j=>{const d=hav(la,lo,G.lat[j],G.lon[j]);if(d<bd){bd=d;b=j;}});if(b>=0){G.sig[b]=1;G.sdir[b]=0;}}
+}
+// Aynı kavşaktaki ışıkları kümele (45 m), kümeye 30 m içindeki düğümleri "kavşak bölgesi" say
+function computeZones(G){
+  const {N,sig,near}=G,sl=[];for(let i=0;i<N;i++)if(sig[i])sl.push(i);
+  const par=new Map(sl.map(i=>[i,i]));
+  const find=x=>{while(par.get(x)!==x){par.set(x,par.get(par.get(x)));x=par.get(x);}return x;};
+  for(const s of sl)near(G.lat[s],G.lon[s],1,j=>{if(j!==s&&sig[j]&&hav(G.lat[s],G.lon[s],G.lat[j],G.lon[j])<45){const a=find(s),b=find(j);if(a!==b)par.set(a,b);}});
+  const zone=new Int32Array(N).fill(-1),zd=new Float32Array(N).fill(1e9);
+  for(const s of sl){const c=find(s);near(G.lat[s],G.lon[s],1,j=>{const d=hav(G.lat[s],G.lon[s],G.lat[j],G.lon[j]);if(d<30&&d<zd[j]){zd[j]=d;zone[j]=c;}});}
+  G.zone=zone;G.sigList=sl;G.nSig=sl.length;
+}
+// Canlı veri yoksa hız: varsayılan hız × senin sürüşlerinden öğrenilen yol sınıfı oranı
+function defV(w,C,peak){return w.sp/3.6*(peak?C[1]:1);}
+const lcKey=(C,peak)=>'r'+C[3]+'|'+(peak?1:0); // yol grubu: r3 ana cadde, r2, r1, r0 ara sokak
+function baseV(w,C,peak){return defV(w,C,peak)*(LEARN.cls[lcKey(C,peak)]||1);}
+// Işık beklemesi: önce o ışığın kendi ölçümü, sonra senin genel ortalaman, yoksa varsayılan
+function sigWait(G,n,peak){const k=LEARN.sig.get(sigKey(G,n)+'|'+(peak?1:0));if(k!=null)return k;const a=LEARN.avg[peak?1:0];return a!=null?a:(peak?45:28);}
+
+// Işığa göre ceza çarpanı: uzun bekleten ışıklardan daha çok kaçın, kısa olanlardan daha az
+function sigFactors(G,peak){const F=new Float32Array(G.N).fill(1),d=peak?45:28;for(const n of G.sigList)F[n]=Math.min(2.5,Math.max(.3,sigWait(G,n,peak)/d));return F;}
+
 class Heap{
   constructor(){this.k=[];this.v=[];this.tk=0;}
   get size(){return this.k.length;}
@@ -472,7 +531,7 @@ function route(G,s,t,P){
   if(!cost){cost=P._cost=new Float64Array(E);for(let e=0;e<E;e++){
     const w=W[ew[e]],C=CLS[CN[w.c]],t=T?T[e]:0;
     if(t<0){cost[e]=Infinity;continue;}           // yol kapalı
-    const v=w.sp/3.6*(t>0?t:(P.peak?C[1]:1));      // canlı veri varsa gerçek hız oranı, yoksa pik varsayımı
+    const v=t>0?w.sp/3.6*t:baseV(w,C,P.peak);      // canlı veri varsa gerçek hız oranı, yoksa öğrenilen/varsayılan hız
     cost[e]=el[e]/v*(1+P.pref*C[2])*w.mul;
   }}
   const tc=(e1,e2)=>{
@@ -490,14 +549,15 @@ function route(G,s,t,P){
     return c;
   };
   const D=new Float64Array(E).fill(Infinity),PR=new Int32Array(E).fill(-1),H=new Heap();
-  for(let k=off[s];k<off[s+1];k++){const e=adj[k];const d=cost[e]+(sigHit(G,e,s)?P.sig:0);if(d<D[e]){D[e]=d;H.push(d,e);}}
+  const SF=P.sigF;
+  for(let k=off[s];k<off[s+1];k++){const e=adj[k];const d=cost[e]+(sigHit(G,e,s)?P.sig*(SF?SF[et[e]]:1):0);if(d<D[e]){D[e]=d;H.push(d,e);}}
   let end=-1;
   while(H.size){
     const e=H.pop(),d=H.tk;if(d>D[e])continue;
     const v=et[e];if(v===t){end=e;break;}
     for(let k=off[v];k<off[v+1];k++){
       const e2=adj[k],c=tc(e,e2);if(c<0)continue;
-      const nd=d+c+cost[e2]+(sigHit(G,e2,v)?P.sig:0);
+      const nd=d+c+cost[e2]+(sigHit(G,e2,v)?P.sig*(SF?SF[et[e2]]:1):0);
       if(nd<D[e2]){D[e2]=nd;PR[e2]=e;H.push(nd,e2);}
     }
   }
@@ -510,11 +570,11 @@ function stats(G,path,peak,TR){
   const {ef,et,ew,el,W,deg,wrank}=G;let L=0,T=0,maj=0,ns=0,nl=0,jam=0;const sigs=[];
   for(let i=0;i<path.length;i++){
     const e=path[i],w=W[ew[e]],C=CLS[CN[w.c]],t=TR?TR[e]:0;
-    L+=el[e];T+=el[e]/(w.sp/3.6*(t>0?t:(peak?C[1]:1)));if(wrank[ew[e]]>=2)maj+=el[e];if(t>0&&t<.5)jam+=el[e];
-    if(sigHit(G,e,ef[e])){ns++;sigs.push(et[e]);}
+    L+=el[e];T+=el[e]/(t>0?w.sp/3.6*t:baseV(w,C,peak));if(wrank[ew[e]]>=2)maj+=el[e];if(t>0&&t<.5)jam+=el[e];
+    if(sigHit(G,e,ef[e])){ns++;sigs.push(et[e]);T+=sigWait(G,et[e],peak);}
     if(i>0&&deg[ef[e]]>2&&turnAng(G,path[i-1],e)<-35)nl++;
   }
-  T+=ns*(peak?45:28)+nl*(peak?10:5);
+  T+=nl*(peak?10:5);
   return {L,T,maj:L?maj/L:0,ns,nl,sigs,jam};
 }
 
@@ -843,6 +903,7 @@ const inBox=(b,p)=>p.lat>=b.s&&p.lat<=b.n&&p.lon>=b.w&&p.lon<=b.e;
 const tick=()=>new Promise(r=>setTimeout(r,30));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{const v=localStorage.getItem('as_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('as_'+k,JSON.stringify(v));}catch(e){}}};
+setSigFix(store.get('sigfix',null));
 const st=(t,kind)=>{const el=$('st');el.className='st';void el.offsetWidth;el.textContent=t||'';if(kind)el.classList.add(kind===1?'err':kind);};
 
 // ---------- dokunma efektleri ----------
@@ -896,14 +957,16 @@ const params=peak=>({peak,sig:+$('sig').value*(peak?1.3:1),pref:+$('pref').value
 const stdParams=peak=>({peak,sig:8,pref:0,left:5,right:1,merge:0});
 
 // ---------- harita (sadece açılınca kurulur) ----------
-let map=null,lay=null,mkLay=null,meMk=null;
+let map=null,lay=null,mkLay=null,meMk=null,fixLay=null;
 function ensureMap(){
   if(map)return map;
   map=L.map('map',{zoomControl:false}).setView([40.195,29.06],13);
   map.attributionControl.setPosition('bottomright');
   L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(map);
-  lay=L.layerGroup().addTo(map);mkLay=L.layerGroup().addTo(map);
-  map.on('click',e=>{if(!S.pick)return;const w=S.pick;S.pick=null;clearVias();setPt(w,e.latlng.lat,e.latlng.lng,'Haritadan seçilen nokta');syncMarkers();buzz();$('mapTitle').textContent='Seçildi';setTimeout(closeMap,380);});
+  lay=L.layerGroup().addTo(map);mkLay=L.layerGroup().addTo(map);fixLay=L.layerGroup().addTo(map);
+  map.on('moveend',()=>{if(S.fix)drawFix();});
+  if(location.protocol==='file:')window.__MAP=map;
+  map.on('click',e=>{if(S.fix){fixTap(e.latlng.lat,e.latlng.lng);return;}if(!S.pick)return;const w=S.pick;S.pick=null;clearVias();setPt(w,e.latlng.lat,e.latlng.lng,'Haritadan seçilen nokta');syncMarkers();buzz();$('mapTitle').textContent='Seçildi';setTimeout(closeMap,380);});
   return map;
 }
 function syncMarkers(){
@@ -916,12 +979,12 @@ function openMap(mode){
   const sh=$('mapSheet');ensureMap();sh.classList.add('open');sh.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
   const nav=mode==='nav';$('mapTop').hidden=nav;$('navTop').hidden=!nav;$('navBot').hidden=!nav;
   $('mapTitle').textContent=mode==='pick'?(S.pick==='from'?'Başlangıç için haritaya dokun':'Varış için haritaya dokun'):'';
-  $('mapFit').hidden=!S.res||nav;$('legend').hidden=!S.res||nav||mode==='pick';
+  $('mapFit').hidden=!S.res||nav;$('legend').hidden=!S.res||nav||mode==='pick';$('sigFix').hidden=!S.G||nav||mode==='pick';
   syncMarkers();if(S.res)draw(S.res);
   setTimeout(()=>{map.invalidateSize();if(!nav&&mode!=='pick')fitRoute();else if(mode==='pick'&&(S.from||S.to)&&!S.res)fitRoute();},60);
   setTimeout(()=>{map.invalidateSize();if(!nav&&mode!=='pick')fitRoute();},420);
 }
-function closeMap(){const sh=$('mapSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true');document.body.style.overflow='';S.pick=null;}
+function closeMap(){if(S.fix)endFix();const sh=$('mapSheet');sh.classList.remove('open');sh.setAttribute('aria-hidden','true');document.body.style.overflow='';S.pick=null;}
 $('mapBtn').addEventListener('click',()=>openMap());
 $('showMap').addEventListener('click',()=>openMap());
 $('mapClose').addEventListener('click',closeMap);
@@ -1089,7 +1152,7 @@ async function compute(points,quiet){
     if(TR){r=legs({...P,traffic:TRsoft});if(r){note='Trafik verisindeki bir yol kapanması rotayı tamamen kesiyordu; o yol çok yavaş sayıldı. ';return r;}}
     r=legs({...P,traffic:TRsoft,noRestr:true});if(r){note='Rota ancak haritadaki bir dönüş yasağı yok sayılarak bulunabildi; dönüşlerde tabelalara dikkat et. ';return r;}
     return null;};
-  const a=robust({...params(peak),traffic:TR});
+  const a=robust({...params(peak),traffic:TR,sigF:sigFactors(G,peak)});
   if(!a)throw new Error('Rota bulunamadı. Başlangıç ya da varışı ana yola daha yakın bir noktaya taşıyıp tekrar dene.');
   const b=robust({...stdParams(peak),traffic:TR})||a;
   const mkR=r=>({path:r.path,vIdx:r.vIdx,pts:coords(G,r.path),stats:stats(G,r.path,peak,TR),...steps(G,r.path,r.vIdx)});
@@ -1174,7 +1237,7 @@ function show(R,noScroll){
   $('recA').hidden=v.rec!=='A';$('recB').hidden=v.rec!=='B';
   selectRoute(S.sel,true);
   const ti=R.srcs.length?`Canlı trafik ${R.srcs.map(x=>x.name).join(' + ')}, ${new Date(Math.min(...R.srcs.map(x=>x.t))).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} itibarıyla. `:'Canlı trafik yok. ';
-  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
+  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+learnNote(R.peak)+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
   const out=$('out');if(!noScroll){out.hidden=true;void out.offsetWidth;}out.hidden=false;
   if(!noScroll)setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'start'}),120);
 }
@@ -1324,7 +1387,7 @@ let wake=null;
 async function startNav(){
   if(!S.res)return;
   if(!navigator.geolocation){st('Bu tarayıcı konum vermiyor.',1);return;}
-  const sel=S.res[S.sel];S.nav={A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1]};
+  const sel=S.res[S.sel];S.nav={A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1]};recInit(S.nav,S.res);
   say('Rota başladı');
   openMap('nav');
   try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
@@ -1334,6 +1397,7 @@ async function startNav(){
   $('navDist').textContent='…';$('navTxt').textContent='Konum bekleniyor';$('navArrow').style.transform='none';
 }
 function endNav(){
+  if(S.nav)recFlush(S.nav,false);
   if(S.nav&&S.nav.watch!=null)navigator.geolocation.clearWatch(S.nav.watch);
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
@@ -1344,6 +1408,7 @@ async function onPos(p){
   const {latitude:lat,longitude:lon,accuracy:acc,speed}=p.coords;
   meMk.setLatLng([lat,lon]);map.setView([lat,lon],Math.max(map.getZoom(),17),{animate:true});
   const pr=proj(nav,lat,lon,nav.first!==true);nav.first=true;nav.lastAlong=pr.along;
+  recPos(nav,pr,p.timestamp||Date.now(),speed,acc);
   if(pr.off>50&&acc<60){if(++nav.offN>=3&&!nav.busy)return reroute(lat,lon);}else nav.offN=0;
   const St=nav.A.steps;let si=St.findIndex(s=>s.t!=='start'&&s.at>pr.along+3);if(si<0)si=St.length-1;
   const s=St[si],d=Math.max(0,s.at-pr.along);
@@ -1354,7 +1419,7 @@ async function onPos(p){
   const v=(speed||0)*3.6,band=d<=45?2:d<=180?1:(d<=450&&v>45)?0:-1;
   if(band>=0&&!nav.said.has(si+'_'+band)){
     nav.said.add(si+'_'+band);
-    if(s.t==='arrive'){if(band===2){say('Varış noktasına ulaştın');setTimeout(endNav,4000);}else say(`${Math.round(d/50)*50} metre sonra varış noktası`);}
+    if(s.t==='arrive'){if(band===2){say('Varış noktasına ulaştın');recFlush(nav,true);setTimeout(endNav,4000);}else say(`${Math.round(d/50)*50} metre sonra varış noktası`);}
     else if(s.t==='via'){if(band===2)say('Ara durağa ulaştın');}
     else if(band===2)say(stepText(s,1));
     else say(`${Math.round(d/50)*50} metre sonra ${stepText(s,1).replace(/^./,c=>c.toLocaleLowerCase('tr'))}`);
@@ -1363,13 +1428,201 @@ async function onPos(p){
 async function reroute(lat,lon){
   const nav=S.nav;nav.busy=true;say('Rota yeniden hesaplanıyor');$('navTxt').textContent='Rota yeniden hesaplanıyor…';
   const along=nav.lastAlong||0,rest=nav.A.steps.filter(s=>s.t==='via'&&s.at>along+30).map(s=>({lat:s.lat,lon:s.lon}));
-  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];}
+  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];recInit(nav,R);}
   catch(e){$('navTxt').textContent='Yeniden hesaplanamadı';}
   nav.busy=false;
 }
 $('drive').addEventListener('click',startNav);
 $('navEnd').addEventListener('click',endNav);
 $('navMute').addEventListener('click',()=>{S.muted=!S.muted;$('navMute').textContent=S.muted?'Ses kapalı':'Ses açık';if(S.muted)try{speechSynthesis.cancel();}catch(e){}});
+
+// ---------- sürüşlerden öğrenme ----------
+// Kayıt: her ışıkta gerçekte kaç sn durduğun, ışıklar dışındaki bölümlerde yol grubuna göre gerçek süre / model süresi.
+const LD=()=>{const d=store.get('learn',null);return d&&d.v===1?d:{v:1,sig:{},cls:{},trips:[]};};
+const DEFW=[28,45];
+function buildLearn(){
+  const d=LD(),cls={},sig=new Map(),tot=[[0,0],[0,0]];
+  for(const k in d.cls){const [Tm,Ta]=d.cls[k];cls[k]=Math.min(1.8,Math.max(.4,(Tm+300)/(Ta+300)));}
+  for(const k in d.sig)d.sig[k].forEach((x,p)=>{tot[p][0]+=x[0];tot[p][1]+=x[1];});
+  // genel ortalama: en az 8 ölçüm; varsayılanla 4 ölçümlük harmanlanır
+  const avg=tot.map(([n,s],p)=>n>=8?(s+DEFW[p]*4)/(n+4):null);
+  for(const k in d.sig)d.sig[k].forEach((x,p)=>{if(x[0]>=2){const pr=avg[p]!=null?avg[p]:DEFW[p];sig.set(k+'|'+p,(x[1]+pr*2)/(x[0]+2));}});
+  setLearn({cls,sig,avg});
+  S.learnN=tot[0][0]+tot[1][0];S.learnAvg=avg;S.learnCls=cls;
+  renderLearn(d,tot);
+}
+function learnNote(peak){
+  const a=S.learnAvg&&S.learnAvg[peak?1:0];
+  return S.learnN?`Işık beklemeleri ${S.learnN} ölçümünle ayarlı. `:'';
+}
+function recInit(nav,R){
+  const G=R.G,A=nav.A,old=nav.rec,sg=[],seen=new Set();
+  for(let k=0;k<A.path.length;k++){const e=A.path[k],v=G.et[e];if(sigHit(G,e,G.ef[e])&&!seen.has(v)){seen.add(v);sg.push({key:sigKey(G,v),at:A.cum[k+1],stop:0,near:false,done:false});}}
+  nav.rec={G,peak:R.peak?1:0,sg,lastT:null,lastAlong:null,
+    sigs:old?old.sigs:[],cls:old?old.cls:{},t0:old?old.t0:null,predRem:old?old.predRem:null,rerouted:!!old};
+}
+function recPos(nav,pr,t,speed,acc){
+  const r=nav.rec;if(!r)return;
+  const ok=acc<=35&&pr.off<=25;
+  if(!ok||r.lastT==null){r.lastT=ok?t:null;r.lastAlong=ok?pr.along:null;return;}
+  if(r.t0==null){r.t0=t;r.predRem=nav.A.stats.T*Math.max(0,nav.total-pr.along)/nav.total;}
+  const dt=(t-r.lastT)/1000,a0=r.lastAlong,da=pr.along-a0;r.lastT=t;r.lastAlong=pr.along;
+  if(dt<=0||dt>12||da<-15)return;           // GPS boşluğu ya da geri sıçrama: bu aralığı sayma
+  const v=speed!=null&&speed>=0?speed:Math.max(0,da)/dt;
+  let inWin=false;
+  for(const s of r.sg){
+    if(s.done)continue;
+    if(pr.along>=s.at-150&&pr.along<=s.at+20){s.near=true;inWin=true;if(v<1.5)s.stop+=dt;}
+    if(pr.along>s.at+20){s.done=true;if(s.near&&a0>=s.at-200)r.sigs.push([s.key,r.peak,Math.min(180,Math.round(s.stop))]);}
+  }
+  if(!inWin&&da>0){
+    const A=nav.A,G=r.G,C=A.cum;let lo=0,hi=A.path.length-1;
+    while(lo<hi){const m=(lo+hi+1)>>1;if(C[m]<=pr.along)lo=m;else hi=m-1;}
+    const w=G.W[G.ew[A.path[lo]]],CC=CLS[CN[w.c]],k=lcKey(CC,r.peak);
+    const c=r.cls[k]||(r.cls[k]=[0,0]);c[0]+=da/defV(w,CC,r.peak);c[1]+=dt;
+  }
+}
+function recFlush(nav,arrived){
+  const r=nav&&nav.rec;if(!r)return;
+  const d=LD();
+  for(const [key,p,w] of r.sigs){const a=d.sig[key]||(d.sig[key]=[[0,0],[0,0]]);a[p][0]++;a[p][1]+=w;}
+  for(const k in r.cls){const a=d.cls[k]||(d.cls[k]=[0,0]);a[0]+=r.cls[k][0];a[1]+=r.cls[k][1];}
+  if(arrived&&r.t0!=null&&!r.rerouted&&r.lastT>r.t0){
+    d.trips.unshift({t:Date.now(),km:Math.round(nav.total/100)/10,pred:Math.round(r.predRem),act:Math.round((r.lastT-r.t0)/1000),pk:r.peak,n:r.sigs.length});
+    d.trips=d.trips.slice(0,20);
+  }
+  r.sigs=[];r.cls={};if(arrived)r.t0=null;
+  store.set('learn',d);buildLearn();
+}
+// uygulama arka plana atılırsa o ana kadarki ölçümleri kaybetme
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&S.nav)recFlush(S.nav,false);});
+const GRPN={r3:'Ana cadde',r2:'Büyük cadde',r1:'Cadde',r0:'Ara sokak'};
+function renderLearn(d,tot){
+  const box=$('learnOut');if(!box)return;box.textContent='';
+  const nSig=Object.keys(d.sig).length;
+  $('learnReset').hidden=!nSig&&!Object.keys(d.cls).length&&!d.trips.length;
+  if(!tot[0][0]&&!tot[1][0]&&!d.trips.length&&!Object.keys(d.cls).length){
+    const p=document.createElement('p');p.textContent='Henüz veri yok. Rotayı "Sür" ile gittikçe her ışıkta gerçekte ne kadar beklediğin ve sokaklardaki gerçek hızın kaydedilir; süre tahminleri ve ara sokak kararı bunlarla düzelir. Veriler sadece bu telefonda kalır.';box.appendChild(p);return;
+  }
+  const g=document.createElement('div');g.className='lgrid';
+  const cell=(big,small)=>{const c=document.createElement('div');const b=document.createElement('b');b.textContent=big;const s=document.createElement('small');s.textContent=small;c.append(b,s);g.appendChild(c);};
+  const av=(p)=>tot[p][0]?Math.round(tot[p][1]/tot[p][0])+' sn':'–';
+  cell(av(0),`Normal saatte ışık başı · ${tot[0][0]} ölçüm`);
+  cell(av(1),`Pik saatte ışık başı · ${tot[1][0]} ölçüm`);
+  box.appendChild(g);
+  const p0=document.createElement('p');p0.className='sm';
+  p0.textContent=`Varsayılan 28 sn, pikte 45 sn. ${nSig} farklı ışık ölçüldü. `+(S.learnAvg.some(x=>x!=null)?'Genel ortalaman hesaplarda kullanılıyor.':`Genel ortalama ${8-Math.max(tot[0][0],tot[1][0])} ölçüm daha sonra devreye girer; 2 kez ölçülen ışıkların kendi süresi şimdiden kullanılıyor.`);
+  box.appendChild(p0);
+  const ks=Object.keys(d.cls).filter(k=>d.cls[k][1]>=60).sort();
+  if(ks.length){
+    const p=document.createElement('p');p.className='lbl2';p.textContent='Gerçek hızın (varsayılana göre)';box.appendChild(p);
+    const ul=document.createElement('ul');ul.className='trips';
+    for(const k of ks){const [gk,pk]=k.split('|'),f=S.learnCls[k],li=document.createElement('li');
+      li.textContent=`${GRPN[gk]||gk} · ${pk==='1'?'pik':'normal'}`;const s=document.createElement('span');const pc=Math.round((f-1)*100);
+      s.textContent=`${pc>0?'+':''}${pc}% · ${Math.round(d.cls[k][1]/60)} dk veri`;li.appendChild(s);ul.appendChild(li);}
+    box.appendChild(ul);
+  }
+  if(d.trips.length){
+    const p=document.createElement('p');p.className='lbl2';p.textContent='Son yolculuklar: tahmin / gerçek';box.appendChild(p);
+    const ul=document.createElement('ul');ul.className='trips';
+    for(const t of d.trips.slice(0,6)){const li=document.createElement('li');
+      li.textContent=new Date(t.t).toLocaleDateString('tr-TR',{day:'numeric',month:'short'})+' · '+String(t.km).replace('.',',')+' km'+(t.pk?' · pik':'');
+      const s=document.createElement('span');const df=Math.round((t.act-t.pred)/60);s.textContent=`${mn(t.pred)} / ${mn(t.act)} dk`+(df?` (${df>0?'+':''}${df})`:'');li.appendChild(s);ul.appendChild(li);}
+    box.appendChild(ul);
+  }
+}
+$('learnReset').addEventListener('click',()=>{
+  const b=$('learnReset');
+  if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misin? Tekrar bas';buzz();setTimeout(()=>{b.dataset.sure='';b.textContent='Öğrenilenleri sıfırla';},3500);return;}
+  store.set('learn',null);b.dataset.sure='';b.textContent='Öğrenilenleri sıfırla';buildLearn();st('Öğrenilenler sıfırlandı.','ok');
+});
+buildLearn();
+if(location.protocol==='file:')window.__AS=S; // sadece yerel test için
+
+// ---------- kayıtlı yerler ----------
+const PIN='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const places=()=>store.get('places',[]);
+function renderPlaces(){
+  const box=$('places');box.textContent='';
+  for(const [i,p] of places().entries()){
+    const b=document.createElement('button');b.className='place rp';b.innerHTML=PIN;const tx=document.createTextNode(p.n);b.append(tx);b.dataset.i=i;
+    let t=null,long=false;
+    b.addEventListener('pointerdown',()=>{long=false;t=setTimeout(()=>{long=true;b.classList.add('del');tx.textContent='Sil?';buzz();setTimeout(()=>{if(b.classList.contains('del')){b.classList.remove('del');tx.textContent=p.n;}},3000);},550);});
+    ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,()=>clearTimeout(t)));
+    b.addEventListener('contextmenu',e=>e.preventDefault());
+    b.addEventListener('click',()=>{
+      if(long)return;
+      if(b.classList.contains('del')){const a=places();a.splice(i,1);store.set('places',a);renderPlaces();st(`"${p.n}" silindi.`,'ok');return;}
+      goPlace(p);
+    });
+    box.appendChild(b);
+  }
+  const add=document.createElement('button');add.className='place add rp';add.innerHTML=PLUS;add.append(places().length?'Varışı kaydet':'Varışı kaydet (Ev, Ofis…)');
+  add.addEventListener('click',()=>{
+    if(!S.to){st('Önce varışı seç, sonra kaydet.',1);$('toQ').focus();return;}
+    const f=$('pForm');f.hidden=!f.hidden;if(!f.hidden){$('pName').value='';$('pName').focus();}
+  });
+  box.appendChild(add);
+}
+function savePlace(){
+  const n=$('pName').value.trim();if(!n){$('pName').focus();return;}
+  if(!S.to)return;
+  const a=places().filter(p=>p.n.toLocaleLowerCase('tr')!==n.toLocaleLowerCase('tr'));
+  a.push({n,lat:+S.to.lat.toFixed(6),lon:+S.to.lon.toFixed(6),label:S.to.label});
+  store.set('places',a.slice(-8));$('pForm').hidden=true;renderPlaces();buzz();st(`"${n}" kaydedildi. Dokununca konumundan oraya rota hesaplanır; silmek için basılı tut.`,'ok');
+}
+$('pSave').addEventListener('click',savePlace);
+$('pName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();savePlace();}});
+async function goPlace(p){
+  buzz();clearVias();setPt('to',p.lat,p.lon,p.n);
+  if(!S.from||S.from.label==='Konumum'){
+    st('Konum alınıyor…');
+    try{const c=await locate();setPt('from',c.latitude,c.longitude,'Konumum');}
+    catch(e){st('Konum alınamadı. Başlangıcı elle seç ya da konum iznini kontrol et.',1);return;}
+  }
+  runCalc();
+}
+renderPlaces();
+
+// ---------- ışık düzeltme ----------
+function saveFix(){store.set('sigfix',SIGFIX);setSigFix(SIGFIX);if(S.G){applySigFixes(S.G);computeZones(S.G);}S.fixDirty=true;}
+function startFix(){
+  if(!S.G)return;S.fix=true;S.fixDirty=false;
+  $('sigFix').textContent='Bitti';$('sigFix').classList.add('acc');$('mapFit').hidden=true;$('legend').hidden=true;$('fixHint').hidden=false;
+  lay.clearLayers();if(map.getZoom()<16)map.setZoom(16);drawFix();buzz();
+}
+function endFix(){
+  S.fix=false;fixLay&&fixLay.clearLayers();$('fixHint').hidden=true;$('sigFix').textContent='Işıklar';$('sigFix').classList.remove('acc');
+  $('mapFit').hidden=!S.res;$('legend').hidden=!S.res;if(S.res)draw(S.res);
+  if(S.fixDirty){S.fixDirty=false;if(S.res&&S.from&&S.to){closeMap();st('Işık düzeltmeleri kaydedildi, rota yeniden hesaplanıyor.','ok');runCalc();}else st('Işık düzeltmeleri kaydedildi.','ok');}
+}
+$('sigFix').addEventListener('click',()=>{if(S.fix)endFix();else startFix();});
+function drawFix(){
+  fixLay.clearLayers();const G=S.G;if(!G)return;
+  if(map.getZoom()<15){$('fixTxt').textContent='Işıkları görmek için yakınlaştır';return;}
+  $('fixTxt').textContent='Işığa dokun: kaldır · eksik ışığın kavşağına dokun: ekle';
+  const b=map.getBounds().pad(.1),inB=(la,lo)=>la>=b.getSouth()&&la<=b.getNorth()&&lo>=b.getWest()&&lo<=b.getEast();
+  let n=0;
+  for(const i of G.sigList){if(n>800)break;if(!inB(G.lat[i],G.lon[i]))continue;n++;
+    L.circleMarker([G.lat[i],G.lon[i]],{radius:8,weight:2,color:'#fff',fillColor:css('--sig'),fillOpacity:1,interactive:false}).addTo(fixLay);}
+  for(const [la,lo] of SIGFIX.add)if(inB(la,lo))L.circleMarker([la,lo],{radius:13,weight:3,color:css('--bord'),fill:false,interactive:false}).addTo(fixLay);
+  for(const [la,lo] of SIGFIX.del)if(inB(la,lo))L.circleMarker([la,lo],{radius:9,weight:2,color:css('--mut'),fillColor:css('--mut'),fillOpacity:.15,dashArray:'3 3',interactive:false}).addTo(fixLay);
+}
+function fixTap(la,lo){
+  const G=S.G;if(!G||map.getZoom()<15){st('Önce yakınlaştır.',1);return;}
+  const tol=26*40075016*Math.cos(la*Math.PI/180)/Math.pow(2,map.getZoom()+8); // ~26 piksel
+  const near=arr=>{let bi=-1,bd=tol;arr.forEach(([a,b],i)=>{const d=hav(la,lo,a,b);if(d<bd){bd=d;bi=i;}});return bi;};
+  let k;
+  if((k=near(SIGFIX.del))>=0){SIGFIX.del.splice(k,1);saveFix();drawFix();buzz();$('fixTxt').textContent='Işık geri alındı';return;}
+  if((k=near(SIGFIX.add))>=0){SIGFIX.add.splice(k,1);saveFix();drawFix();buzz();$('fixTxt').textContent='Eklenen ışık kaldırıldı';return;}
+  let bs=-1,bd=tol;G.near(la,lo,1,j=>{if(!G.sig[j])return;const d=hav(la,lo,G.lat[j],G.lon[j]);if(d<bd){bd=d;bs=j;}});
+  if(bs>=0){SIGFIX.del.push([+G.lat[bs].toFixed(6),+G.lon[bs].toFixed(6)]);saveFix();drawFix();buzz();$('fixTxt').textContent='Işık kaldırıldı · geri almak için tekrar dokun';return;}
+  let bn=-1,bn2=Math.max(30,tol);G.near(la,lo,1,j=>{if(G.deg[j]<3)return;const d=hav(la,lo,G.lat[j],G.lon[j]);if(d<bn2){bn2=d;bn=j;}});
+  if(bn<0){let b2=Math.min(15,tol);G.near(la,lo,1,j=>{const d=hav(la,lo,G.lat[j],G.lon[j]);if(d<b2){b2=d;bn=j;}});} // yaya geçidi ışığı: yol üstündeki en yakın nokta
+  if(bn<0){$('fixTxt').textContent='Buraya yakın yol yok; kavşağın ortasına dokun';return;}
+  SIGFIX.add.push([+G.lat[bn].toFixed(6),+G.lon[bn].toFixed(6)]);saveFix();drawFix();buzz();$('fixTxt').textContent='Işık eklendi · geri almak için tekrar dokun';
+}
 }
 </script>
 </body>
