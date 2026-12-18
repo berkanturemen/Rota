@@ -299,14 +299,23 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına bekleme eklenir: başta ortalama 28 sn (pik saatte 45 sn), "Sür"ü kullandıkça senin ölçtüğün gerçek beklemeler. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
 <p>Google Haritalar, Apple Haritalar ya da Yandex linki yapıştırırsan başlangıç, ara duraklar ve varış oradan alınır. Kısa linkleri en pratik "Ara Sokak" kestirmesi açar; kestirmesiz kullanımda kısa link önce Safari'de açılıp uzun hali kopyalanmalı.</p><p>Navigasyon butonları seçili rotayı ara noktalarla Google, Apple ya da Yandex'e gönderir. Bu uygulamalar ara noktaları durak olarak görür ve aralarda kendi yolunu seçebilir; rotaya birebir uymak için "Sür"ü kullan. Apple linki iOS 18.4 ve sonrasını ister.</p>
 <p>Öğrenme: "Sür" ile gittiğin her yolda, her ışıkta gerçekte kaç saniye durduğun ve yol türlerinde gerçek hızın kaydedilir. Bir ışık en az 2 kez ölçülünce kendi süresi, toplam 8 ölçümden sonra genel ortalaman kullanılır. Uzun bekleten ışıklardan rota daha çok kaçar. Veriler sadece bu telefonda kalır.</p>
-<p>Işık düzeltme: haritada "Işıklar"a bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
+<p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
+<p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
+<p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
+<p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
+<p>Işık düzeltme: haritada "Düzelt"e bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
 </details>
 </main>
 
 <style>
 .mapsheet{position:fixed;inset:0;z-index:50;background:var(--bg);transform:translateY(100%);transition:transform .38s var(--ease);visibility:hidden}
 .mapsheet.open{transform:none;visibility:visible}
-#map{position:absolute;inset:0;background:var(--field)}
+#map{position:absolute;inset:0;background:var(--field);z-index:0}
+#map3d{position:absolute;inset:0;z-index:1;background:var(--field)}
+#map3d .maplibregl-ctrl-attrib{font-size:11px}
+.me3d{width:44px;height:44px;display:grid;place-items:center}
+.me3d svg{width:44px;height:44px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
+#nav3dBtn{position:absolute;z-index:600;right:12px;bottom:calc(156px + env(safe-area-inset-bottom));width:52px;height:52px;border-radius:26px;background:var(--card);color:var(--ink);font-weight:800;font-size:15px;box-shadow:var(--shadow)}
 .leaflet-container{font:12px -apple-system,system-ui,sans-serif;background:var(--field)}
 .leaflet-tile-pane{filter:saturate(.35) contrast(.95) brightness(1.03)}
 @media (prefers-color-scheme:dark){.leaflet-tile-pane{filter:invert(1) hue-rotate(180deg) brightness(.85) contrast(.9) saturate(.35)}}
@@ -331,10 +340,23 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 </style>
 <div id="mapSheet" class="mapsheet" aria-hidden="true">
 <div id="map" aria-label="Harita"></div>
-<div class="maptop" id="mapTop"><button id="mapClose" class="pill rp">Kapat</button><span id="mapTitle"></span><button id="mapFit" class="pill rp" hidden>Rota</button><button id="sigFix" class="pill rp" hidden>Işıklar</button></div>
-<div id="fixHint" class="legend" hidden><span id="fixTxt">Işığa dokun: kaldır · eksik ışığın kavşağına dokun: ekle</span></div>
+<div class="maptop" id="mapTop"><button id="mapClose" class="pill rp">Kapat</button><span id="mapTitle"></span><button id="mapFit" class="pill rp" hidden>Rota</button><button id="sigFix" class="pill rp" hidden>Düzelt</button></div>
+<style>
+.fixseg{display:flex!important;padding:3px!important;gap:2px!important}
+.fixseg button{min-height:38px;padding:0 14px;border-radius:11px;font-weight:600;font-size:14px;color:var(--mut)}
+.fixseg button[aria-checked=true]{background:var(--bord);color:var(--onBord)}
+#fixTxt{text-align:center}
+</style>
+<div id="fixHint" class="legend" hidden><span class="fixseg"><button data-fk="sig" aria-checked="true">Işık</button><button data-fk="road" aria-checked="false">Yön / kapalı yol</button></span><span id="fixTxt">Işığa dokun: kaldır · eksik ışığın kavşağına dokun: ekle</span></div>
 <div id="legend" class="legend" hidden><span><i style="background:var(--bord)"></i>Ara sokak</span><span><i style="background:var(--khakiMid)"></i>Standart</span><span><i style="background:var(--sig);width:8px;height:8px;border-radius:50%"></i>Işık</span><span id="lgT"><i style="background:var(--bad)"></i><b id="lgTn" style="font-weight:400">Sıkışık</b></span></div>
 <div id="navTop" hidden><svg id="navArrow" viewBox="0 0 48 48" aria-hidden="true"><path d="M24 4 39 21H29v23H19V21H9z"/></svg><div><div id="navDist" class="nd"></div><div id="navTxt"></div></div></div>
+<style>
+#navBan{position:absolute;z-index:600;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:52px;padding:0 16px 0 10px;border-radius:26px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;box-shadow:var(--shadow)}
+#navBan svg{width:32px;height:32px;flex:none}
+</style>
+<button id="nav3dBtn" class="rp" hidden aria-label="2B / 3B görünüm">2B</button>
+<div id="map3d" hidden></div>
+<button id="navBan" class="rp" hidden aria-label="Sıradaki sokağa girilmiyor"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#D23B32"/><rect x="7" y="13.5" width="18" height="5" rx="1.2" fill="#fff"/></svg>Girilmez</button>
 <div id="navBot" hidden><span id="navRem"></span><button id="navMute" class="btn secondary rp">Ses açık</button><button id="navEnd" class="btn primary rp">Bitir</button></div>
 </div>
 
@@ -347,6 +369,7 @@ const CN=Object.keys(CLS);
 function hav(a,b,c,d){const r=Math.PI/180,x=(d-b)*r*Math.cos((a+c)/2*r),y=(c-a)*r;return Math.sqrt(x*x+y*y)*6371000;}
 function brg(a,b,c,d){const r=Math.PI/180;return (Math.atan2((d-b)*Math.cos((a+c)/2*r),c-a)/r+360)%360;}
 
+const DATAV=2; // veri sürümü: bariyerler eklendi
 function overpassQuery(b){
   const HW='motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street';
   return `[out:json][timeout:180][maxsize:536870912][bbox:${b.s},${b.w},${b.n},${b.e}];
@@ -354,14 +377,15 @@ function overpassQuery(b){
 .w out body qt;
 node(w.w)->.n;
 .n out skel qt;
-(node.n[highway=traffic_signals];node.n[crossing=traffic_signals];node.n["crossing:signals"=yes];);
+(node.n[highway=traffic_signals];node.n[crossing=traffic_signals];node.n["crossing:signals"=yes];node.n[barrier];);
 out body qt;
 rel(bw.w)[type=restriction];
 out body qt;`;
 }
 
 function buildGraph(data){
-  const els=data.elements||[];const pos=new Map(),sigT=new Map();
+  const els=data.elements||[];const pos=new Map(),sigT=new Map(),barT=new Set();
+  const BAR=/^(gate|lift_gate|swing_gate|sliding_gate|bollard|block|chain|jersey_barrier|kissing_gate|turnstile|full-height_turnstile|log|bar|rope|planter|debris|barrier_board|motorcycle_barrier|wedge)$/;
   for(const e of els){
     if(e.type!=='node')continue;
     if(e.lat!==undefined)pos.set(e.id,[e.lat,e.lon]);
@@ -370,6 +394,8 @@ function buildGraph(data){
       const d=String(t['traffic_signals:direction']||t.direction||'').toLowerCase();
       sigT.set(e.id,d==='forward'?1:d==='backward'?2:0);
     }
+    // kapı, bariyer, babalar: araç izni açıkça yoksa geçilmez say (site girişleri, kapalı sokaklar)
+    if(t&&t.barrier&&BAR.test(t.barrier)){const a=t.motor_vehicle||t.motorcar||t.vehicle||t.access;if(!(a==='yes'||a==='permissive'||a==='designated'))barT.add(e.id);}
   }
   const W=[];
   for(const e of els){
@@ -380,11 +406,14 @@ function buildGraph(data){
     if(mv==='no'||mv==='private'||mv==='agricultural'||mv==='forestry')continue;
     if((t.access==='no'||t.access==='private')&&mv!=='yes'&&mv!=='destination')continue;
     if(t.highway==='service'&&t.service)continue;
-    let ow=0;const o=t.oneway;
+    const o=t['oneway:motor_vehicle']||t['oneway:motorcar']||t['oneway:vehicle']||t.oneway;
+    if(o==='reversible'||o==='alternating')continue;   // saate göre yön değiştiren yol: güvenli değil
+    let ow=0;
     if(o==='yes'||o==='1'||o==='true')ow=1;
     else if(o==='-1'||o==='reverse')ow=-1;
     else if(o!=='no'&&(t.junction==='roundabout'||t.junction==='circular'||t.highway==='motorway'))ow=1;
     let mul=1;if(t.access==='destination'||t.access==='delivery'||mv==='destination'||mv==='delivery')mul=4;
+    if(t.highway==='service')mul*=1.8;          // site içi yol, otopark girişi: kestirme için kullanma
     let sp=c[0];const ms=parseFloat(t.maxspeed);if(ms>5&&ms<sp)sp=ms;
     W.push({id:e.id,nodes:e.nodes,c:CN.indexOf(t.highway),ow,mul,sp,name:t.name||t.ref||'',ring:t.junction==='roundabout'||t.junction==='circular'});
   }
@@ -423,8 +452,10 @@ function buildGraph(data){
   for(let e=0;e<E;e++)adj[fill[G.ef[e]]++]=e;
   const br=new Float32Array(E);
   for(let e=0;e<E;e++){const a=G.ef[e],b=G.et[e];br[e]=brg(G.lat[a],G.lon[a],G.lat[b],G.lon[b]);}
-  const sig=new Uint8Array(N),sdir=new Uint8Array(N);
+  const sig=new Uint8Array(N),sdir=new Uint8Array(N),bar=new Uint8Array(N);
   for(const [id,d] of sigT){const i=idx.get(id);if(i!==undefined){sig[i]=1;sdir[i]=d;}}
+  for(const id of barT){const i=idx.get(id);if(i!==undefined)bar[i]=1;}
+  G.bar=bar;G.nBar=barT.size;
   // ızgara indeksi
   const CS=0.001,grid=new Map();
   for(let i=0;i<N;i++){const k=Math.floor(G.lat[i]/CS)*100000+Math.floor(G.lon[i]/CS);let a=grid.get(k);if(!a)grid.set(k,a=[]);a.push(i);}
@@ -449,7 +480,8 @@ function buildGraph(data){
     if(no)o.no.add(to);else(o.only||(o.only=new Set())).add(to);
     rn[v]=1;
   }
-  Object.assign(G,{rk,off,adj,indeg,br,rs,rn,wring,wrank});
+  Object.assign(G,{rk,off,adj,indeg,br,rs,rn,wring,wrank,wIdx});
+  G.block=new Uint8Array(E);applyRoadFixes(G);
   G.main=mainSCC(N,off,adj,G.et);
   G.snap=(a,b,mode)=>{let best=-1,bd=1e9;for(let r=1;r<=12&&best<0;r++)near(a,b,r,i=>{if(!G.main[i])return;if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<bd){bd=d;best=i;}});return best;};
   return G;
@@ -481,7 +513,53 @@ function mainSCC(N,off,adj,et){
 }
 
 // ---------- kullanıcı düzeltmeleri ve öğrenilen değerler (arayüz tarafından ayarlanır) ----------
-let SIGFIX={add:[],del:[]},LEARN={cls:{},sig:new Map(),avg:[null,null]};
+let ROADFIX=[],SIGFIX={add:[],del:[]},LEARN={cls:{},sig:new Map(),avg:[null,null]};
+function setRoadFix(a){ROADFIX=Array.isArray(a)?a:[];}
+// Bir yolun iki kavşak arasındaki parçası (tıklanan noktadan): düğüm dizisi, yolun kendi yönünde
+function wayEdges(G,wi){if(!G._we){G._we=new Map();for(let e=0;e<G.E;e++){const w=G.ew[e];let a=G._we.get(w);if(!a)G._we.set(w,a=[]);a.push(e);}}return G._we.get(wi)||[];}
+function chainFrom(G,wi,a,b,stopAt){
+  // a-b kenarından başlayıp aynı yol boyunca iki yana, kavşağa (ya da stopAt düğümüne) kadar yürü
+  const es=wayEdges(G,wi),nb=new Map();
+  for(const e of es){const u=G.ef[e],v=G.et[e];(nb.get(u)||nb.set(u,new Set()).get(u)).add(v);(nb.get(v)||nb.set(v,new Set()).get(v)).add(u);}
+  const walk=(prev,cur)=>{const out=[cur];const seen=new Set([prev,cur]);while(true){if(stopAt?stopAt.has(cur):G.deg[cur]>=3)break;const nx=[...(nb.get(cur)||[])].filter(x=>!seen.has(x));if(nx.length!==1)break;seen.add(nx[0]);cur=nx[0];out.push(cur);}return out;};
+  const back=walk(b,a).reverse(),fwd=walk(a,b);return back.concat(fwd);
+}
+function roadAt(G,la,lo,tol){
+  let be=-1,bd=tol;
+  const k=Math.cos(la*Math.PI/180)*111320,M=110540;
+  G.near(la,lo,1,i=>{for(let j=G.off[i];j<G.off[i+1];j++){const e=G.adj[j],u=G.ef[e],v=G.et[e];
+    const ax=G.lon[u]*k,ay=G.lat[u]*M,dx=G.lon[v]*k-ax,dy=G.lat[v]*M-ay,l=dx*dx+dy*dy;let t=l?((lo*k-ax)*dx+(la*M-ay)*dy)/l:0;t=t<0?0:t>1?1:t;
+    const d=Math.hypot(ax+t*dx-lo*k,ay+t*dy-la*M);if(d<bd){bd=d;be=e;}}});
+  return be<0?null:chainOfEdge(G,be);
+}
+function chainOfEdge(G,e){
+  const wi=G.ew[e],a=G.fw[e]?G.ef[e]:G.et[e],b=G.fw[e]?G.et[e]:G.ef[e];
+  const nodes=chainFrom(G,wi,a,b);
+  const es=wayEdges(G,wi),dirs=new Set(es.map(x=>G.fw[x]));
+  return {wi,wid:G.W[wi].id,nodes,twoWay:dirs.size===2,name:G.W[wi].name};
+}
+// Kayıtlı düzeltmeleri yol ağına uygula: f = sadece yolun kendi yönünde girilir, b = sadece ters yönde, x = kapalı
+function applyRoadFixes(G){
+  G.block.fill(0);G.fixSeq=[];
+  for(const f of ROADFIX){
+    const wi=G.wIdx.get(f.w);if(wi===undefined)continue;
+    const es=wayEdges(G,wi);if(!es.length)continue;
+    const nearN=p=>{let bn=-1,bd=25;for(const e of es)for(const n of [G.ef[e],G.et[e]]){const d=hav(p[0],p[1],G.lat[n],G.lon[n]);if(d<bd){bd=d;bn=n;}}return bn;};
+    const na=nearN(f.a),nb=nearN(f.b);if(na<0||nb<0||na===nb)continue;
+    // a'dan b'ye yol boyunca düğüm sırası
+    let e0=es.find(e=>G.ef[e]===na||G.et[e]===na);if(e0===undefined)continue;
+    const nx=G.ef[e0]===na?G.et[e0]:G.ef[e0];
+    let ch=chainFrom(G,wi,na,nx,new Set([na,nb]));
+    let ia=ch.indexOf(na),ib=ch.indexOf(nb);
+    if(ib<0){const e1=es.filter(e=>G.ef[e]===na||G.et[e]===na).find(e=>(G.ef[e]===na?G.et[e]:G.ef[e])!==nx);if(e1===undefined)continue;
+      const nx2=G.ef[e1]===na?G.et[e1]:G.ef[e1];ch=chainFrom(G,wi,na,nx2,new Set([na,nb]));ia=ch.indexOf(na);ib=ch.indexOf(nb);if(ib<0)continue;}
+    const seq=ia<ib?ch.slice(ia,ib+1):ch.slice(ib,ia+1).reverse();
+    G.fixSeq.push({f,seq});
+    const fwd=new Set();for(let i=0;i+1<seq.length;i++)fwd.add(seq[i]*G.N+seq[i+1]);
+    for(const e of es){const u=G.ef[e],v=G.et[e];const isF=fwd.has(u*G.N+v),isB=fwd.has(v*G.N+u);if(!isF&&!isB)continue;
+      if(f.m==='x'||(f.m==='f'&&isB)||(f.m==='b'&&isF))G.block[e]=1;}
+  }
+}
 function setSigFix(f){SIGFIX={add:(f&&f.add)||[],del:(f&&f.del)||[]};}
 function setLearn(l){LEARN=l||{cls:{},sig:new Map(),avg:[null,null]};}
 const sigKey=(G,n)=>G.lat[n].toFixed(4)+','+G.lon[n].toFixed(4);
@@ -511,6 +589,25 @@ function sigWait(G,n,peak){const k=LEARN.sig.get(sigKey(G,n)+'|'+(peak?1:0));if(
 // Işığa göre ceza çarpanı: uzun bekleten ışıklardan daha çok kaçın, kısa olanlardan daha az
 function sigFactors(G,peak){const F=new Float32Array(G.N).fill(1),d=peak?45:28;for(const n of G.sigList)F[n]=Math.min(2.5,Math.max(.3,sigWait(G,n,peak)/d));return F;}
 
+// Bizim rotanın, başka bir kaynağın (TomTom) aynı noktalardan geçirdiği rotadan saptığı kenarlar
+function offEdges(G,path,other,skip){
+  if(!other||other.length<2)return [];
+  const k=Math.cos(G.lat[G.ef[path[0]]]*Math.PI/180)*111320,M=110540,O=other.map(p=>[p[1]*k,p[0]*M]);
+  const CS=60,grid=new Map();
+  for(let i=0;i+1<O.length;i++){const [ax,ay]=O[i],[bx,by]=O[i+1];
+    for(let x=Math.floor(Math.min(ax,bx)/CS);x<=Math.floor(Math.max(ax,bx)/CS);x++)for(let y=Math.floor(Math.min(ay,by)/CS);y<=Math.floor(Math.max(ay,by)/CS);y++){const key=x*1e6+y;let a=grid.get(key);if(!a)grid.set(key,a=[]);a.push(i);}}
+  const dist=(px,py)=>{let best=1e9;const cx=Math.floor(px/CS),cy=Math.floor(py/CS);for(let dx=-1;dx<=1;dx++)for(let dy=-1;dy<=1;dy++){const L=grid.get((cx+dx)*1e6+cy+dy);if(!L)continue;
+    for(const i of L){const [ax,ay]=O[i],[bx,by]=O[i+1],ux=bx-ax,uy=by-ay,l=ux*ux+uy*uy;let t=l?((px-ax)*ux+(py-ay)*uy)/l:0;t=t<0?0:t>1?1:t;const d=Math.hypot(ax+t*ux-px,ay+t*uy-py);if(d<best)best=d;}}return best;};
+  let cum=0,total=0;for(const e of path)total+=G.el[e];
+  const bad=[];
+  for(const e of path){const L=G.el[e],u=G.ef[e],v=G.et[e];cum+=L;
+    if(cum-L<skip||cum>total-skip)continue;
+    // kenarın ortası ve iki ucu: hepsi uzaktaysa saptı
+    const pts=[[ (G.lon[u]+G.lon[v])/2,(G.lat[u]+G.lat[v])/2 ]];
+    if(pts.every(([lo,la])=>dist(lo*k,la*M)>25))bad.push(e);}
+  return bad;
+}
+
 class Heap{
   constructor(){this.k=[];this.v=[];this.tk=0;}
   get size(){return this.k.length;}
@@ -530,9 +627,9 @@ function route(G,s,t,P){
   const T=P.traffic;let cost=P._cost;
   if(!cost){cost=P._cost=new Float64Array(E);for(let e=0;e<E;e++){
     const w=W[ew[e]],C=CLS[CN[w.c]],t=T?T[e]:0;
-    if(t<0){cost[e]=Infinity;continue;}           // yol kapalı
+    if(t<0||G.block[e]||(P.tblock&&P.tblock.has(e))){cost[e]=Infinity;continue;} // yol kapalı ya da senin işaretlediğin girilmez yön
     const v=t>0?w.sp/3.6*t:baseV(w,C,P.peak);      // canlı veri varsa gerçek hız oranı, yoksa öğrenilen/varsayılan hız
-    cost[e]=el[e]/v*(1+P.pref*C[2])*w.mul;
+    cost[e]=el[e]/v*(1+P.pref*C[2])*w.mul+(G.bar[et[e]]?900:0); // bariyer: sadece başka yol yoksa
   }}
   const tc=(e1,e2)=>{
     const v=et[e1],u=ef[e1],w=et[e2];
@@ -903,7 +1000,7 @@ const inBox=(b,p)=>p.lat>=b.s&&p.lat<=b.n&&p.lon>=b.w&&p.lon<=b.e;
 const tick=()=>new Promise(r=>setTimeout(r,30));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const store={get(k,d){try{const v=localStorage.getItem('as_'+k);return v===null?d:JSON.parse(v);}catch(e){return d;}},set(k,v){try{localStorage.setItem('as_'+k,JSON.stringify(v));}catch(e){}}};
-setSigFix(store.get('sigfix',null));
+setSigFix(store.get('sigfix',null));setRoadFix(store.get('roadfix',[]));
 const st=(t,kind)=>{const el=$('st');el.className='st';void el.offsetWidth;el.textContent=t||'';if(kind)el.classList.add(kind===1?'err':kind);};
 
 // ---------- dokunma efektleri ----------
@@ -977,7 +1074,7 @@ function syncMarkers(){
 function fitRoute(){if(!map)return;if(S.res)map.fitBounds(L.latLngBounds(S.res[S.sel].pts).pad(.18));else if(S.from&&S.to)map.fitBounds(L.latLngBounds([[S.from.lat,S.from.lon],[S.to.lat,S.to.lon]]).pad(.3));else if(S.from||S.to){const p=S.from||S.to;map.setView([p.lat,p.lon],15);}}
 function openMap(mode){
   const sh=$('mapSheet');ensureMap();sh.classList.add('open');sh.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';
-  const nav=mode==='nav';$('mapTop').hidden=nav;$('navTop').hidden=!nav;$('navBot').hidden=!nav;
+  const nav=mode==='nav';$('mapTop').hidden=nav;$('navTop').hidden=!nav;$('navBot').hidden=!nav;$('navBan').hidden=!nav;$('nav3dBtn').hidden=!nav;if(!nav)$('map3d').hidden=true;
   $('mapTitle').textContent=mode==='pick'?(S.pick==='from'?'Başlangıç için haritaya dokun':'Varış için haritaya dokun'):'';
   $('mapFit').hidden=!S.res||nav;$('legend').hidden=!S.res||nav||mode==='pick';$('sigFix').hidden=!S.G||nav||mode==='pick';
   syncMarkers();if(S.res)draw(S.res);
@@ -1047,7 +1144,7 @@ async function overpass(b,prog,note){
   }
   throw new Error('Yol verisi sunucularına (OpenStreetMap/Overpass) şu an ulaşılamıyor. 1–2 dakika sonra tekrar dene. Ayrıntı: '+errs.join(' · '));
 }
-async function cityGraph(){try{const raw=await idb.get('city');if(raw){PROG.set(0,'run','kayıtlı veri');await tick();const G=buildGraph(JSON.parse(raw));S.G=G;S.gBox=CITY;return G;}}catch(e){}return null;}
+async function cityGraph(){try{const m=await idb.get('cityMeta');if(!m||(m.v||1)<DATAV)return null;const raw=await idb.get('city');if(raw){PROG.set(0,'run','kayıtlı veri');await tick();const G=buildGraph(JSON.parse(raw));S.G=G;S.gBox=CITY;return G;}}catch(e){}return null;}
 async function fetchGraph(box){
   PROG.set(0,'run','bağlanıyor');
   const {j}=await overpass(box,n=>PROG.set(0,'run',mb(n)),t=>PROG.set(0,'run',t));
@@ -1055,7 +1152,7 @@ async function fetchGraph(box){
   const G=buildGraph(j);if(!G.E)throw new Error('Bu alanda yol verisi bulunamadı');
   S.G=G;S.gBox=box;return G;
 }
-async function idbInfo(){try{const m=await idb.get('cityMeta');$('dlS').textContent=m?`Kayıtlı veri: ${new Date(m.t).toLocaleDateString('tr-TR')}, ${mb(m.size)}`:'Henüz kayıtlı veri yok.';}catch(e){$('dlS').textContent='Bu tarayıcı veri kaydına izin vermiyor.';}}
+async function idbInfo(){try{const m=await idb.get('cityMeta');$('dlS').textContent=!m?'Henüz kayıtlı veri yok.':(m.v||1)<DATAV?'Kayıtlı veri eski sürüm (kapı ve bariyer bilgisi yok), şu an kullanılmıyor. Yeniden indir.':`Kayıtlı veri: ${new Date(m.t).toLocaleDateString('tr-TR')}, ${mb(m.size)}`;}catch(e){$('dlS').textContent='Bu tarayıcı veri kaydına izin vermiyor.';}}
 idbInfo();
 $('dl').addEventListener('click',async()=>{
   const b=$('dl');b.disabled=true;
@@ -1063,7 +1160,7 @@ $('dl').addEventListener('click',async()=>{
     $('dlS').textContent='İndiriliyor… (1–3 dk)';
     const {txt,j}=await overpass(CITY,n=>$('dlS').textContent='İndiriliyor… '+mb(n),t=>$('dlS').textContent='İndiriliyor… '+t);
     $('dlS').textContent='Kaydediliyor…';
-    await idb.set('city',txt);await idb.set('cityMeta',{t:Date.now(),size:txt.length});
+    await idb.set('city',txt);await idb.set('cityMeta',{t:Date.now(),size:txt.length,v:DATAV});
     S.G=buildGraph(j);S.gBox=CITY;
     $('dlS').textContent=`Hazır: ${S.G.nSig} trafik ışığı, ${S.G.E} yol parçası kaydedildi.`;
   }catch(e){$('dlS').textContent='İndirme başarısız: '+e.message;}
@@ -1115,9 +1212,23 @@ keyUI('tomtom','ttKey','ttSave','ttS');keyUI('mapbox','mbKey','mbSave','mbS');
 // ---------- hesap ----------
 const boxOf=pts=>pts.reduce((b,p)=>({s:Math.min(b.s,p.lat),n:Math.max(b.n,p.lat),w:Math.min(b.w,p.lon),e:Math.max(b.e,p.lon)}),{s:90,n:-90,w:180,e:-180});
 function tripBox(bb){const mlat=Math.max(.012,(bb.n-bb.s)*.3),mlon=Math.max(.016,(bb.e-bb.w)*.3);return {s:+(bb.s-mlat).toFixed(4),n:+(bb.n+mlat).toFixed(4),w:+(bb.w-mlon).toFixed(4),e:+(bb.e+mlon).toFixed(4)};}
+// TomTom Routing: rotamızın noktalarını "destek noktası" olarak verip TomTom'un aynı yolu kurmasını iste
+async function ttReconstruct(G,path,points,key){
+  const pts=[[G.lat[G.ef[path[0]]],G.lon[G.ef[path[0]]]]];let acc=0;
+  let total=0;for(const e of path)total+=G.el[e];const step=Math.max(25,total/180);
+  for(const e of path){acc+=G.el[e];if(acc>=step){pts.push([G.lat[G.et[e]],G.lon[G.et[e]]]);acc=0;}}
+  const last=G.et[path[path.length-1]];pts.push([G.lat[last],G.lon[last]]);
+  const f=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
+  const url=`https://api.tomtom.com/routing/1/calculateRoute/${f(pts[0])}:${f(pts[pts.length-1])}/json?key=${encodeURIComponent(key)}&travelMode=car&traffic=false&routeType=fastest&instructionsType=none`;
+  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:pts.map(p=>({latitude:p[0],longitude:p[1]}))})});}
+  catch(e){throw new Error('TomTom yön kontrolüne bağlanılamadı');}
+  const txt=await r.text();if(!r.ok)throw new Error(`TomTom yön kontrolü hata verdi (${r.status})`);
+  const j=parseJSON(txt,'TomTom yön kontrolü',r.status);
+  return ((j.routes&&j.routes[0]&&j.routes[0].legs)||[]).flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]));
+}
 async function compute(points,quiet){
   const allIn=bx=>points.every(p=>inBox(bx,p)),tb=tripBox(boxOf(points));
-  if(!quiet)PROG.start(['Yol ağı','TomTom trafiği','Mapbox trafiği','Rotalar','Dakika karşılaştırması']);
+  if(!quiet)PROG.start(['Yol ağı','TomTom trafiği','Mapbox trafiği','Rotalar','Yön kontrolü (TomTom)','Dakika karşılaştırması']);
   let G=null;
   if(S.G&&allIn(S.gBox)){G=S.G;}
   else if(allIn(CITY))G=await cityGraph();
@@ -1152,9 +1263,26 @@ async function compute(points,quiet){
     if(TR){r=legs({...P,traffic:TRsoft});if(r){note='Trafik verisindeki bir yol kapanması rotayı tamamen kesiyordu; o yol çok yavaş sayıldı. ';return r;}}
     r=legs({...P,traffic:TRsoft,noRestr:true});if(r){note='Rota ancak haritadaki bir dönüş yasağı yok sayılarak bulunabildi; dönüşlerde tabelalara dikkat et. ';return r;}
     return null;};
-  const a=robust({...params(peak),traffic:TR,sigF:sigFactors(G,peak)});
+  const SF=sigFactors(G,peak),tblock=new Set();
+  let a=robust({...params(peak),traffic:TR,sigF:SF});
   if(!a)throw new Error('Rota bulunamadı. Başlangıç ya da varışı ana yola daha yakın bir noktaya taşıyıp tekrar dene.');
-  const b=robust({...stdParams(peak),traffic:TR})||a;
+  // TomTom yön kontrolü: TomTom kendi (OpenStreetMap'ten bağımsız) haritasıyla aynı noktalardan geçemiyorsa o sokakları bu hesapta kullanma
+  const chk={state:'skip',n:0,names:[]};
+  const ttk=store.get('ttkey','');
+  if(ttk&&S.ttCheck!==false){
+    PROG.set(4,'run','');
+    try{
+      for(let it=0;it<3;it++){
+        const bad=offEdges(G,a.path,await ttReconstruct(G,a.path,points,ttk),60).filter(e=>!tblock.has(e));
+        chk.state='ok';if(!bad.length)break;
+        for(const e of bad){tblock.add(e);const nm=G.W[G.ew[e]].name;if(nm&&!chk.names.includes(nm))chk.names.push(nm);}
+        chk.n+=bad.length;
+        const a2=robust({...params(peak),traffic:TR,sigF:SF,tblock});if(!a2){chk.state='nofix';break;}a=a2;
+      }
+      PROG.set(4,'ok',chk.n?(chk.names.length||1)+' sokak düzeltildi':'uygun');
+    }catch(e){chk.state='err';chk.err=e.message;PROG.set(4,'err','alınamadı');}
+  }else PROG.set(4,'skip',ttk?'kapalı':'anahtar yok');
+  const b=robust({...stdParams(peak),traffic:TR,tblock})||a;
   const mkR=r=>({path:r.path,vIdx:r.vIdx,pts:coords(G,r.path),stats:stats(G,r.path,peak,TR),...steps(G,r.path,r.vIdx)});
   const A=mkR(a),B=mkR(b),R={same:A.path.length===B.path.length&&A.path.every((e,i)=>e===B.path[i])};
   const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=points[0],d=points[last];
@@ -1173,11 +1301,11 @@ async function compute(points,quiet){
   A.nVia=B.nVia=a.vIdx.length;A.ends=B.ends=[[o.lat,o.lon],[d.lat,d.lon]];
   PROG.set(3,'ok','2 rota');
   // her kaynakla iki rotanın süresini ayrı ölç
-  PROG.set(4,'run','');
+  PROG.set(5,'run','');
   const per=S2.map(x=>({name:x.name,a:stats(G,A.path,peak,x.TR).T,b:stats(G,B.path,peak,x.TR).T}));
-  Object.assign(R,{note,A,B,G,srcs:S2,errs,per,peak});
+  Object.assign(R,{note,A,B,G,srcs:S2,errs,per,peak,chk});
   R.verdict=decide(R);
-  PROG.set(4,'ok',R.verdict.rec==='A'?'ara sokak':'standart');
+  PROG.set(5,'ok',R.verdict.rec==='A'?'ara sokak':'standart');
   return R;
 }
 // karar: ara sokak, ancak her kaynağa göre en az S.thr dakika kazandırıyorsa
@@ -1230,6 +1358,8 @@ function show(R,noScroll){
   if(!R.same)for(const x of R.per){const sp=document.createElement('span');sp.textContent=`${x.name}: ${sgn(x.b-x.a)}`;src.appendChild(sp);}
   if(!R.same&&!R.per.length){const sp=document.createElement('span');sp.textContent=`Tahmin: ${sgn(b.T-a.T)}`;src.appendChild(sp);}
   for(const e of R.errs){const sp=document.createElement('span');sp.textContent=e.split(':')[0]+': alınamadı';src.appendChild(sp);}
+  const ck=R.chk||{};if(ck.state!=='skip'){const sp=document.createElement('span');
+    sp.textContent=ck.state==='err'?'Yön kontrolü: alınamadı':ck.n?`Yön kontrolü: ${ck.names.length||1} sokak düzeltildi`:'Yön kontrolü: uygun';src.appendChild(sp);}
   // rota kartları
   countUp($('aN'),mn(a.T));countUp($('bN'),mn(b.T));
   const meta=s=>`${s.ns} ışık · ${km(s.L)}`+(live&&s.jam>50?` · sıkışık ${km(s.jam)}`:'')+` · ana cadde %${Math.round(s.maj*100)}`;
@@ -1237,7 +1367,7 @@ function show(R,noScroll){
   $('recA').hidden=v.rec!=='A';$('recB').hidden=v.rec!=='B';
   selectRoute(S.sel,true);
   const ti=R.srcs.length?`Canlı trafik ${R.srcs.map(x=>x.name).join(' + ')}, ${new Date(Math.min(...R.srcs.map(x=>x.t))).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} itibarıyla. `:'Canlı trafik yok. ';
-  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+learnNote(R.peak)+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
+  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+learnNote(R.peak)+(R.chk&&R.chk.n?`TomTom'a göre girilemeyen ${R.chk.names.length?R.chk.names.join(', '):'bir sokak'} rotadan çıkarıldı${R.chk.state==='nofix'?' (bir kısmı için alternatif bulunamadı)':''}. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
   const out=$('out');if(!noScroll){out.hidden=true;void out.offsetWidth;}out.hidden=false;
   if(!noScroll)setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'start'}),120);
 }
@@ -1395,19 +1525,21 @@ async function startNav(){
   meMk.addTo(map);
   S.nav.watch=navigator.geolocation.watchPosition(onPos,()=>{$('navTxt').textContent='Konum alınamıyor';},{enableHighAccuracy:true,maximumAge:1000,timeout:20000});
   $('navDist').textContent='…';$('navTxt').textContent='Konum bekleniyor';$('navArrow').style.transform='none';
+  apply3d();
 }
 function endNav(){
   if(S.nav)recFlush(S.nav,false);
   if(S.nav&&S.nav.watch!=null)navigator.geolocation.clearWatch(S.nav.watch);
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
-  if(meMk)meMk.remove();closeMap();
+  if(meMk)meMk.remove();$('map3d').hidden=true;closeMap();
 }
 async function onPos(p){
   const nav=S.nav;if(!nav)return;
-  const {latitude:lat,longitude:lon,accuracy:acc,speed}=p.coords;
-  meMk.setLatLng([lat,lon]);map.setView([lat,lon],Math.max(map.getZoom(),17),{animate:true});
+  const {latitude:lat,longitude:lon,accuracy:acc,speed}=p.coords;nav.pos=[lat,lon];
+  meMk.setLatLng([lat,lon]);if(!nav.on3d)map.setView([lat,lon],Math.max(map.getZoom(),17),{animate:true});
   const pr=proj(nav,lat,lon,nav.first!==true);nav.first=true;nav.lastAlong=pr.along;
+  if(nav.on3d)cam3d(nav,lat,lon,p.coords.heading,speed);
   recPos(nav,pr,p.timestamp||Date.now(),speed,acc);
   if(pr.off>50&&acc<60){if(++nav.offN>=3&&!nav.busy)return reroute(lat,lon);}else nav.offN=0;
   const St=nav.A.steps;let si=St.findIndex(s=>s.t!=='start'&&s.at>pr.along+3);if(si<0)si=St.length-1;
@@ -1428,7 +1560,7 @@ async function onPos(p){
 async function reroute(lat,lon){
   const nav=S.nav;nav.busy=true;say('Rota yeniden hesaplanıyor');$('navTxt').textContent='Rota yeniden hesaplanıyor…';
   const along=nav.lastAlong||0,rest=nav.A.steps.filter(s=>s.t==='via'&&s.at>along+30).map(s=>({lat:s.lat,lon:s.lon}));
-  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];recInit(nav,R);}
+  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];recInit(nav,R);if(nav.on3d)route3d(nav);}
   catch(e){$('navTxt').textContent='Yeniden hesaplanamadı';}
   nav.busy=false;
 }
@@ -1588,19 +1720,21 @@ renderPlaces();
 // ---------- ışık düzeltme ----------
 function saveFix(){store.set('sigfix',SIGFIX);setSigFix(SIGFIX);if(S.G){applySigFixes(S.G);computeZones(S.G);}S.fixDirty=true;}
 function startFix(){
-  if(!S.G)return;S.fix=true;S.fixDirty=false;
+  if(!S.G)return;S.fix=true;S.fixDirty=false;S.fixKind=S.fixKind||'sig';segFix();
   $('sigFix').textContent='Bitti';$('sigFix').classList.add('acc');$('mapFit').hidden=true;$('legend').hidden=true;$('fixHint').hidden=false;
-  lay.clearLayers();if(map.getZoom()<16)map.setZoom(16);drawFix();buzz();
+  map.doubleClickZoom.disable(); // hızlı art arda dokunuşlar yakınlaştırmasın
+  if(map.getZoom()<16)map.setZoom(16);drawFix();buzz();
 }
 function endFix(){
-  S.fix=false;fixLay&&fixLay.clearLayers();$('fixHint').hidden=true;$('sigFix').textContent='Işıklar';$('sigFix').classList.remove('acc');
+  S.fix=false;fixLay&&fixLay.clearLayers();map&&map.doubleClickZoom.enable();$('fixHint').hidden=true;$('sigFix').textContent='Düzelt';$('sigFix').classList.remove('acc');
   $('mapFit').hidden=!S.res;$('legend').hidden=!S.res;if(S.res)draw(S.res);
   if(S.fixDirty){S.fixDirty=false;if(S.res&&S.from&&S.to){closeMap();st('Işık düzeltmeleri kaydedildi, rota yeniden hesaplanıyor.','ok');runCalc();}else st('Işık düzeltmeleri kaydedildi.','ok');}
 }
 $('sigFix').addEventListener('click',()=>{if(S.fix)endFix();else startFix();});
 function drawFix(){
   fixLay.clearLayers();const G=S.G;if(!G)return;
-  if(map.getZoom()<15){$('fixTxt').textContent='Işıkları görmek için yakınlaştır';return;}
+  if(map.getZoom()<15){$('fixTxt').textContent='Düzeltmek için yakınlaştır';return;}
+  if(S.fixKind==='road')return drawRoadFix();
   $('fixTxt').textContent='Işığa dokun: kaldır · eksik ışığın kavşağına dokun: ekle';
   const b=map.getBounds().pad(.1),inB=(la,lo)=>la>=b.getSouth()&&la<=b.getNorth()&&lo>=b.getWest()&&lo<=b.getEast();
   let n=0;
@@ -1610,8 +1744,9 @@ function drawFix(){
   for(const [la,lo] of SIGFIX.del)if(inB(la,lo))L.circleMarker([la,lo],{radius:9,weight:2,color:css('--mut'),fillColor:css('--mut'),fillOpacity:.15,dashArray:'3 3',interactive:false}).addTo(fixLay);
 }
 function fixTap(la,lo){
-  const G=S.G;if(!G||map.getZoom()<15){st('Önce yakınlaştır.',1);return;}
+  const G=S.G;if(!G||map.getZoom()<15){$('fixTxt').textContent='Önce yakınlaştır';return;}
   const tol=26*40075016*Math.cos(la*Math.PI/180)/Math.pow(2,map.getZoom()+8); // ~26 piksel
+  if(S.fixKind==='road')return roadTap(la,lo,tol);
   const near=arr=>{let bi=-1,bd=tol;arr.forEach(([a,b],i)=>{const d=hav(la,lo,a,b);if(d<bd){bd=d;bi=i;}});return bi;};
   let k;
   if((k=near(SIGFIX.del))>=0){SIGFIX.del.splice(k,1);saveFix();drawFix();buzz();$('fixTxt').textContent='Işık geri alındı';return;}
@@ -1623,6 +1758,131 @@ function fixTap(la,lo){
   if(bn<0){$('fixTxt').textContent='Buraya yakın yol yok; kavşağın ortasına dokun';return;}
   SIGFIX.add.push([+G.lat[bn].toFixed(6),+G.lon[bn].toFixed(6)]);saveFix();drawFix();buzz();$('fixTxt').textContent='Işık eklendi · geri almak için tekrar dokun';
 }
+
+// ---------- yol düzeltme: tek yön / kapalı ----------
+function segFix(){document.querySelectorAll('[data-fk]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.fk===S.fixKind)));}
+document.querySelectorAll('[data-fk]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();S.fixKind=b.dataset.fk;S.roadMsg='';S.roadSel=null;segFix();buzz();if(S.fix)drawFix();}));
+if(window.L&&L.DomEvent)L.DomEvent.disableClickPropagation($('fixHint'));
+const ll=(G,n)=>[G.lat[n],G.lon[n]];
+function arrowsOn(G,seq,color){
+  // yol boyunca ~45 m'de bir ok başı
+  const k=Math.cos(G.lat[seq[0]]*Math.PI/180)*111320,M=110540;let next=18;
+  let pos=0;
+  for(let i=0;i+1<seq.length;i++){
+    const a=ll(G,seq[i]),b=ll(G,seq[i+1]),dx=(b[1]-a[1])*k,dy=(b[0]-a[0])*M,len=Math.hypot(dx,dy);if(!len)continue;
+    const ux=dx/len,uy=dy/len,h=9;
+    while(next<=pos+len){
+      const s=next-pos,px=a[1]*k+ux*s,py=a[0]*M+uy*s;
+      const w1=[(py-uy*h+ux*h*.6)/M,(px-ux*h-uy*h*.6)/k],w2=[(py-uy*h-ux*h*.6)/M,(px-ux*h+uy*h*.6)/k];
+      L.polyline([w1,[py/M,px/k],w2],{color,weight:4,opacity:1,lineCap:'round',lineJoin:'round',interactive:false}).addTo(fixLay);
+      next+=45;
+    }
+    pos+=len;
+  }
+}
+function drawRoadFix(){
+  const G=S.G;$('fixTxt').textContent=S.roadMsg||'Yanlış yönlendirildiğin sokağa dokun';
+  for(const {f,seq} of G.fixSeq||[]){
+    const pts=seq.map(n=>ll(G,n));
+    if(f.m==='x'){L.polyline(pts,{color:css('--bad'),weight:7,opacity:.85,dashArray:'6 8',interactive:false}).addTo(fixLay);continue;}
+    L.polyline(pts,{color:'#fff',weight:11,opacity:.9,interactive:false}).addTo(fixLay);
+    L.polyline(pts,{color:css('--bord'),weight:7,opacity:1,interactive:false}).addTo(fixLay);
+    arrowsOn(G,f.m==='f'?seq:seq.slice().reverse(),'#fff');
+  }
+  if(S.roadSel&&!ROADFIX.some(f=>f.w===S.roadSel.wid)){
+    L.polyline(S.roadSel.nodes.map(n=>ll(G,n)),{color:css('--khakiMid'),weight:7,opacity:.9,interactive:false}).addTo(fixLay);
+  }
+}
+function roadTap(la,lo,tol){
+  const G=S.G,r=roadAt(G,la,lo,Math.max(tol,12));
+  if(!r){S.roadMsg='Buraya yakın yol yok; sokağın üstüne dokun';S.roadSel=null;drawFix();return;}
+  if(r.nodes.length<2){S.roadMsg='Bu parça seçilemedi; biraz yanına dokun';drawFix();return;}
+  const A=ll(G,r.nodes[0]),B=ll(G,r.nodes[r.nodes.length-1]),nm=r.name||'Bu sokak';
+  const same=(p,q)=>hav(p[0],p[1],q[0],q[1])<25;
+  const i=ROADFIX.findIndex(f=>f.w===r.wid&&((same(f.a,A)&&same(f.b,B))||(same(f.a,B)&&same(f.b,A))));
+  let cur=null;
+  if(i>=0){const f=ROADFIX[i];cur=same(f.a,A)?f.m:(f.m==='f'?'b':f.m==='b'?'f':f.m);ROADFIX.splice(i,1);}
+  const cyc=r.twoWay?['f','b','x']:['x'],m=cyc[cur?cyc.indexOf(cur)+1:0];
+  if(m)ROADFIX.push({w:r.wid,a:[+A[0].toFixed(6),+A[1].toFixed(6)],b:[+B[0].toFixed(6),+B[1].toFixed(6)],m});
+  S.roadMsg=!m?`${nm}: düzeltme kaldırıldı`
+    :m==='x'?`${nm}: kapalı, araç girmez`+(r.twoWay?'':' (haritada zaten tek yön)')+' · tekrar dokun: kaldır'
+    :`${nm}: tek yön, oklar yönünde · tekrar dokun: ${m==='f'?'ters yön':'kapalı'}`;
+  S.roadSel=r;
+  store.set('roadfix',ROADFIX);setRoadFix(ROADFIX);applyRoadFixes(G);S.fixDirty=true;drawFix();buzz();
+}
+
+// ---------- sürerken: "Girilmez" ----------
+// Sıradaki dönüşteki sokağı gidiş yönünde kapalı işaretle ve hemen yeni rota çiz
+$('navBan').addEventListener('click',()=>{
+  const nav=S.nav;if(!nav||nav.busy||!S.res)return;buzz();
+  const G=S.res.G,A=nav.A,C=A.cum,along=nav.lastAlong||0;
+  const s=A.steps.find(x=>!['start','via','arrive'].includes(x.t)&&x.at>along-15);
+  if(!s){say('Önünde dönüş yok');return;}
+  let k=0;while(k<A.path.length-1&&C[k]<s.at-1)k++;
+  const e=A.path[k],r=chainOfEdge(G,e);
+  const i0=r.nodes.indexOf(G.ef[e]),i1=r.nodes.indexOf(G.et[e]);
+  const m=!r.twoWay||i0<0||i1<0?'x':i0<i1?'b':'f';    // gittiğin yönü kapat, ters yön açık kalsın
+  const A0=ll(G,r.nodes[0]),B0=ll(G,r.nodes[r.nodes.length-1]),same=(p,q)=>hav(p[0],p[1],q[0],q[1])<25;
+  for(let i=ROADFIX.length-1;i>=0;i--){const f=ROADFIX[i];if(f.w===r.wid&&((same(f.a,A0)&&same(f.b,B0))||(same(f.a,B0)&&same(f.b,A0))))ROADFIX.splice(i,1);}
+  ROADFIX.push({w:r.wid,a:[+A0[0].toFixed(6),+A0[1].toFixed(6)],b:[+B0[0].toFixed(6),+B0[1].toFixed(6)],m});
+  store.set('roadfix',ROADFIX);setRoadFix(ROADFIX);applyRoadFixes(G);
+  const p=nav.pos;if(p)reroute(p[0],p[1]);else say((r.name?r.name+', ':'')+'girilmez olarak kaydedildi');
+});
+
+// ---------- 3B sürüş ekranı (MapLibre + OpenFreeMap; sadece Sür'de, ilk kullanımda yüklenir) ----------
+const ML='https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl';
+let ml=null,mlP=null,me3d=null;S.view3d=store.get('view3d',true);
+const isDark=()=>matchMedia('(prefers-color-scheme: dark)').matches;
+function loadML(){
+  if(window.maplibregl)return Promise.resolve();if(mlP)return mlP;
+  mlP=new Promise((ok,no)=>{const l=document.createElement('link');l.rel='stylesheet';l.href=ML+'.css';document.head.appendChild(l);
+    const s=document.createElement('script');s.src=ML+'.js';s.onload=ok;s.onerror=()=>{mlP=null;no(new Error('3B harita kütüphanesi yüklenemedi'));};document.head.appendChild(s);});
+  return mlP;
+}
+async function ensure3d(){
+  if(ml)return ml;
+  await loadML();
+  $('map3d').hidden=false;
+  const m=new maplibregl.Map({container:'map3d',style:'https://tiles.openfreemap.org/styles/'+(isDark()?'dark':'liberty'),center:[29.06,40.195],zoom:16.5,pitch:60,maxPitch:70,attributionControl:{compact:true},fadeDuration:0});
+  await new Promise((ok,no)=>{const t=setTimeout(()=>no(new Error('3B harita zaman aşımı')),15000);m.once('load',()=>{clearTimeout(t);ok();});});
+  // stilde 3B bina yoksa ekle
+  if(!m.getStyle().layers.some(l=>l.type==='fill-extrusion')&&m.getSource('openmaptiles'))
+    m.addLayer({id:'b3d',type:'fill-extrusion',source:'openmaptiles','source-layer':'building',minzoom:14,
+      paint:{'fill-extrusion-color':isDark()?'#34343a':'#dcd6cc','fill-extrusion-height':['coalesce',['get','render_height'],9],'fill-extrusion-base':['coalesce',['get','render_min_height'],0],'fill-extrusion-opacity':.8}});
+  const empty={type:'FeatureCollection',features:[]};
+  m.addSource('rt',{type:'geojson',data:empty});m.addSource('sg',{type:'geojson',data:empty});
+  m.addLayer({id:'rt-c',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],14,6,18,18]}});
+  m.addLayer({id:'rt-l',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':css('--bord'),'line-width':['interpolate',['linear'],['zoom'],14,4,18,12]}});
+  m.addLayer({id:'sg',type:'circle',source:'sg',paint:{'circle-radius':7,'circle-color':css('--sig'),'circle-stroke-color':'#fff','circle-stroke-width':2,'circle-pitch-alignment':'map'}});
+  const el=document.createElement('div');el.className='me3d';
+  el.innerHTML='<svg viewBox="0 0 44 44"><circle cx="22" cy="22" r="20" fill="#fff"/><path d="M22 7 33 34 22 28 11 34z" fill="#3B82F6"/></svg>';
+  me3d=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat([29.06,40.195]).addTo(m);
+  ml=m;return m;
+}
+function route3d(nav){
+  if(!ml)return;const A=nav.A,G=S.res.G;
+  ml.getSource('rt').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:A.pts.map(p=>[p[1],p[0]])}});
+  ml.getSource('sg').setData({type:'FeatureCollection',features:A.stats.sigs.map(n=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[G.lon[n],G.lat[n]]}}))});
+}
+function cam3d(nav,lat,lon,heading,speed){
+  if(!ml)return;
+  let hd=heading;
+  if(!(speed>1.5)||hd==null||isNaN(hd)){const P=nav.A.pts,i=Math.min(nav.i,P.length-2);hd=brg(P[i][0],P[i][1],P[i+1][0],P[i+1][1]);}
+  // ani dönüşleri yumuşat
+  if(nav.hd!=null){let d=((hd-nav.hd+540)%360)-180;hd=nav.hd+d*.6;}nav.hd=hd;
+  me3d.setLngLat([lon,lat]).setRotation(hd);
+  ml.easeTo({center:[lon,lat],bearing:hd,pitch:60,zoom:17.4,padding:{top:Math.round(innerHeight*.42),bottom:0,left:0,right:0},duration:900,easing:t=>t});
+}
+async function apply3d(){
+  const nav=S.nav;if(!nav)return;
+  $('nav3dBtn').textContent=S.view3d?'2B':'3B';
+  if(!S.view3d){nav.on3d=false;$('map3d').hidden=true;if(nav.pos)map.setView(nav.pos,17);return;}
+  try{await ensure3d();if(!S.nav||!S.view3d)return;
+    $('map3d').hidden=false;ml.resize();nav.on3d=true;route3d(nav);
+    const p=nav.pos||[S.res[S.sel].pts[0][0],S.res[S.sel].pts[0][1]];cam3d(nav,p[0],p[1],null,0);}
+  catch(e){nav.on3d=false;$('map3d').hidden=true;S.view3d=false;$('nav3dBtn').textContent='3B';$('navTxt').textContent='3B harita açılamadı, 2B devam ediyor';}
+}
+$('nav3dBtn').addEventListener('click',()=>{S.view3d=!S.view3d;store.set('view3d',S.view3d);buzz();apply3d();});
 }
 </script>
 </body>
