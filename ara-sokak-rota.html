@@ -61,6 +61,7 @@ h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:
 .btn:disabled{opacity:.55}
 </style>
 <main id="app">
+<div id="tabRoute" class="tab">
 <header class="top">
 <div><h1>Ara Sokak</h1><p class="sub">Işığa takılmadan, paralel sokaklardan.</p></div>
 <button id="mapBtn" class="icon-btn rp" aria-label="Haritayı aç"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M9 4 3 6.5v13.5l6-2.5 6 2.5 6-2.5V4l-6 2.5z"/><path d="M9 4v13.5M15 6.5V20"/></svg></button>
@@ -157,7 +158,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 <section class="card" aria-label="Ayarlar">
 <div class="srow"><span id="profL">Rota karakteri</span><output id="profV"></output></div>
 <div class="profs" role="radiogroup" aria-labelledby="profL">
-<button role="radio" data-prof="ara">Ara sokak</button><button role="radio" data-prof="konfor">Konforlu</button><button role="radio" data-prof="denge">Dengeli</button><button role="radio" data-prof="hizli">Hızlı</button><button role="radio" data-prof="dar">Dar sokaktan kaçın</button>
+<button role="radio" data-prof="ara">Ara sokak</button><button role="radio" data-prof="denge">Dengeli</button><button role="radio" data-prof="konfor">Konforlu</button>
 </div>
 <p id="profD"></p>
 <details class="manual" id="manual"><summary>Ayrıntılı ayarlar</summary>
@@ -166,15 +167,7 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 <div class="sep" style="margin-left:0"></div>
 <div class="srow"><label for="pref">Ana caddeden kaçınma</label><output id="prefV"></output></div>
 <input id="pref" type="range" min="0" max="100" step="5" value="60">
-<div class="sep" style="margin-left:0"></div>
-<div class="srow"><label for="nar">Dar sokaktan kaçınma</label><output id="narV"></output></div>
-<input id="nar" type="range" min="0" max="100" step="5" value="30">
-<div class="sep" style="margin-left:0"></div>
-<div class="srow"><label for="qual">Bozuk yoldan kaçınma</label><output id="qualV"></output></div>
-<input id="qual" type="range" min="0" max="100" step="5" value="30">
-<div class="sep" style="margin-left:0"></div>
-<div class="srow"><label for="inc">Dik yokuştan kaçınma</label><output id="incV"></output></div>
-<input id="inc" type="range" min="0" max="100" step="5" value="20">
+
 </details>
 <div class="sep" style="margin-left:0"></div>
 <div class="srow"><span id="peakL">Pik saat</span></div>
@@ -289,6 +282,9 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p class="note" id="gNote" style="--i:4"></p>
 <details class="card" style="--i:5"><summary>Adım adım talimatlar</summary><ol id="stepList" class="steplist"></ol></details>
 </section>
+</div>
+<div id="tabSet" class="tab" hidden>
+<header class="top"><div><h1>Ayarlar</h1><p class="sub">Anahtarlar, veri, geçmiş ve araç bilgileri.</p></div></header>
 
 <details class="card" id="ttBox"><summary>Canlı trafik anahtarları</summary>
 <p>İki bağımsız kaynak kullanılır. İkisi de girilirse ara sokak rotası ancak iki kaynağa göre de kazandırıyorsa önerilir. Anahtarlar sadece bu telefonda saklanır.</p>
@@ -326,6 +322,9 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 .cform label.full{grid-column:1/-1}
 .cform input,.cform select{min-height:46px;border-radius:12px;border:0;background:var(--field);padding:0 12px;font:inherit;font-size:16px;color:var(--ink);width:100%;box-sizing:border-box}
 .cform .u{font-size:12px}
+.cform label.chk{flex-direction:row;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+.cform label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--bord);flex:none}
+.cform label.chk .u{color:var(--mut)}
 </style>
 <details class="card list" id="histBox"><summary>Sürüş geçmişi</summary>
 <div id="histOut"></div>
@@ -338,9 +337,11 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <label>Model yılı<input id="car_year" inputmode="numeric" maxlength="4"></label>
 <label>Yakıt türü<select id="car_fuel"><option value="benzin">Benzin</option><option value="dizel">Dizel</option><option value="lpg">LPG</option><option value="hibrit">Hibrit</option><option value="elektrik">Elektrik</option></select></label>
 <label>Ortalama tüketim <span class="u" id="consU">L/100 km</span><input id="car_cons" inputmode="decimal" placeholder="ör. 6,5"></label>
-<label>Yakıt fiyatı (isteğe bağlı) <span class="u" id="priceU">₺/L</span><input id="car_price" inputmode="decimal" placeholder="ör. 48"></label>
+<label>Şehir (yakıt fiyatı için)<select id="car_city"><option value="">Seç…</option></select></label>
+<label>Yakıt fiyatı <span class="u" id="priceU">₺/L</span><input id="car_price" inputmode="decimal" placeholder="ör. 48"></label>
+<label class="full chk"><input type="checkbox" id="car_auto"> Fiyatı otomatik güncelle <span class="u" id="autoS"></span></label>
 </div>
-<p id="carS" class="sm">Yakıt, gidilen mesafe ve buraya yazdığın ortalama tüketimle tahmin edilir; gerçek tüketim ölçülmez.</p>
+<p id="carS" class="sm">Yakıt, gidilen mesafe ve buraya yazdığın ortalama tüketimle tahmin edilir; gerçek tüketim ölçülmez. Otomatik fiyat, Petrol Ofisi'nin il fiyat listesinden (açık kaynak Depo Dolu projesi aracılığıyla) günde birkaç kez alınır; istasyondaki fiyat birkaç kuruş farklı olabilir. Fiyatı elle yazarsan otomatik güncelleme kapanır.</p>
 </details>
 <details class="card list" id="learnBox"><summary>Sürüşlerinden öğrenilenler</summary>
 <div id="learnOut"></div>
@@ -351,7 +352,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Canlı trafik açıksa yolların anlık hızı TomTom ve Mapbox'tan ayrı ayrı alınır; rota iki kaynağın ortalamasıyla çizilir, kapalı yollar rotaya girmez. Ara sokaklarda genelde trafik verisi yoktur; oralarda pik saat varsayımı kullanılır.</p>
 <p>Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına bekleme eklenir: başta ortalama 28 sn (pik saatte 45 sn), "Sür"ü kullandıkça senin ölçtüğün gerçek beklemeler. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
 <p>Google Haritalar, Apple Haritalar ya da Yandex linki yapıştırırsan başlangıç, ara duraklar ve varış oradan alınır. Kısa linkleri en pratik "Ara Sokak" kestirmesi açar; kestirmesiz kullanımda kısa link önce Safari'de açılıp uzun hali kopyalanmalı.</p><p>Navigasyon butonları seçili rotayı ara noktalarla Google, Apple ya da Yandex'e gönderir. Bu uygulamalar ara noktaları durak olarak görür ve aralarda kendi yolunu seçebilir; rotaya birebir uymak için "Sür"ü kullan. Apple linki iOS 18.4 ve sonrasını ister.</p>
-<p>Rota karakteri: Ara sokak, Konforlu, Dengeli, Hızlı ve Dar sokaktan kaçın profilleri ayrı maliyet ağırlıkları kullanır; "Ayrıntılı ayarlar"dan ışık, ana cadde, dar sokak, bozuk yol ve yokuş tercihlerini tek tek değiştirebilirsin. Yolların genişlik, şerit, yüzey, düzgünlük, eğim ve hız sınırı bilgisi OpenStreetMap'ten okunur; bilgi girilmemiş yollar dar ya da bozuk sayılmaz, sadece ara sokaklarda küçük bir belirsizlik payı alır. Tek yön, giriş yasağı ve dönüş yasakları hiçbir ayarla esnetilmez.</p>
+<p>Rota karakteri: Ara sokak ışıklardan ve ana caddelerden kaçınır. Dengeli süre, ışık ve yol konforu arasında orta yolu seçer. Konforlu dik yokuşlardan ve bozuk yüzeyli yollardan (ör. Arnavut kaldırımı) kaçınır; standart rotadan eşik kadar uzun sürse de önerilir. "Ayrıntılı ayarlar"dan ışık ve ana cadde tercihlerini değiştirebilirsin. Yüzey ve hız sınırı OpenStreetMap'ten okunur; bilgi girilmemiş yollar bozuk sayılmaz. Tek yön, giriş yasağı ve dönüş yasakları hiçbir ayarla esnetilmez.</p>
 <p>Eğim: OpenStreetMap'te eğim girilmemiş yolların eğimi, uydu ölçümlü açık arazi yükseklik verisinden (AWS Terrain Tiles, SRTM tabanlı; erişilemezse Mapbox Terrain-RGB) hesaplanır. Anahtar gerekmez; inen veriler telefonda saklanır, aynı bölge bir daha indirilmez. Çözünürlük yaklaşık 30 m olduğu için kısa sokaklarda eğim birkaç puan sapabilir; bu yüzden %5'in altındaki eğimler cezalandırılmaz.</p>
 <p>Öğrenme: "Sür" ile gittiğin her yolda, her ışıkta gerçekte kaç saniye durduğun ve yol türlerindeki gerçek hızın gün ve saat dilimine göre (hafta içi sabah, gündüz, akşam, gece, hafta sonu) kaydedilir. Zayıf GPS'li, kesintili ya da 4 dakikayı aşan duruşlar ölçüme katılmaz. Bir ışık en az 2 kez ölçülünce kendi süresi, bir dilimde toplam 8 ölçümden sonra o dilimin genel ortalaman kullanılır; her ışığın ölçüm sayısı ve tutarlılığına göre güven düzeyi gösterilir. Uzun bekleten ışıklardan rota daha çok kaçar. Sürerken aynı ara sokaktan defalarca çıkarsan o sokak hafifçe daha az tercih edilir; seçtiğin profil ve ayarlar kendiliğinden değiştirilmez.</p>
 <p>Sürüş geçmişi: her sürüşün sonunda süre, mesafe, ortalama ve en yüksek hız, ışıklarda bekleme, ana cadde ve dar sokak payı, tahmin–gerçek karşılaştırması ve (araç bilgisi girildiyse) tahmini yakıt raporlanır. Kayıtlar telefonda (IndexedDB) tutulur, hiçbir yere gönderilmez; "Sürüş geçmişi"nden JSON ya da CSV olarak indirebilir, tek tek ya da tümüyle silebilirsin.</p>
@@ -363,7 +364,22 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
 <p>Işık düzeltme: haritada "Düzelt"e bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
 </details>
+</div>
+<footer class="sign"><b>Berkan Türemen</b><span>– Aralık 2026 –</span></footer>
+<style>.sign{display:flex;flex-direction:column;align-items:center;gap:2px;margin:26px 0 6px;color:var(--mut);font-size:13px;text-align:center}.sign b{font-weight:600;color:var(--ink);opacity:.75;font-size:14px}</style>
 </main>
+<style>
+main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+.tabbar{position:fixed;z-index:40;left:0;right:0;bottom:0;display:flex;justify-content:center;gap:8px;padding:8px 16px calc(8px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 82%,transparent);-webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);border-top:1px solid var(--line)}
+.tabbar button{flex:1;max-width:200px;min-height:52px;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:600;color:var(--mut)}
+.tabbar button svg{width:24px;height:24px}
+.tabbar button[aria-current=page]{color:var(--bord)}
+@media (prefers-color-scheme:dark){.tabbar button[aria-current=page]{color:var(--bordInk)}}
+</style>
+<nav id="tabs" class="tabbar" aria-label="Sekmeler">
+<button data-tab="route" class="rp" aria-current="page"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.2"/><circle cx="18" cy="6" r="2.2"/><path d="M8 18h6.5a3.5 3.5 0 0 0 0-7h-5a3.5 3.5 0 0 1 0-7H16"/></svg>Rota</button>
+<button data-tab="set" class="rp"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Ayarlar</button>
+</nav>
 
 <style>
 .mapsheet{position:fixed;inset:0;z-index:50;background:var(--bg);transform:translateY(100%);transition:transform .38s var(--ease);visibility:hidden}
@@ -1251,16 +1267,22 @@ const PROG={steps:[],
 // ---------- ayarlar ----------
 // rota karakteri profilleri: her biri ayrı maliyet ağırlıkları (ışık sn, ana cadde, dar sokak, yüzey, eğim)
 const PROF={
-  ara:{n:'Ara sokak',tag:'Ara sokak',d:'Trafik ışıklarından ve ana caddelerden kaçınır; yeterince dakika kazandırıyorsa önerilir.',v:{sig:50,pref:60,nar:30,qual:30,inc:20},rule:'gain'},
-  konfor:{n:'Konforlu',tag:'Konforlu',d:'Geniş, düzgün yüzeyli, yokuşu az yolları seçer. Eşik kadar uzun sürse de önerilir.',v:{sig:20,pref:0,nar:100,qual:100,inc:60},rule:'comfort'},
-  denge:{n:'Dengeli',tag:'Dengeli',d:'Süre, ışık sayısı ve yol konforu arasında orta yol.',v:{sig:30,pref:25,nar:50,qual:50,inc:30},rule:'gain'},
-  hizli:{n:'Hızlı',tag:'Hızlı',d:'Sadece tahmini varış süresini kısaltmaya bakar; ışıkları gerçek bekleme süresiyle hesaplar.',v:{sig:30,pref:0,nar:10,qual:10,inc:0},rule:'gain'},
-  dar:{n:'Dar sokaktan kaçın',tag:'Dar sokaksız',d:'Haritada dar görünen sokakların maliyetini en yükseğe çıkarır. Eşik kadar uzun sürse de önerilir.',v:{sig:45,pref:40,nar:100,qual:40,inc:20},rule:'comfort'},
-  ozel:{n:'Özel',tag:'Özel',d:'Ayrıntılı ayarları kendin belirledin.',rule:'gain'}};
-const SL=['sig','pref','nar','qual','inc'];
-S.prof=store.get('prof','ara');if(!PROF[S.prof])S.prof='ara';
+  ara:{n:'Ara sokak',tag:'Ara sokak',d:'Trafik ışıklarından ve ana caddelerden kaçınır; yeterince dakika kazandırıyorsa önerilir.',v:{sig:50,pref:60},k:{kQ:.4,kI:.4},rule:'gain'},
+  denge:{n:'Dengeli',tag:'Dengeli',d:'Süre, ışık sayısı ve yol konforu arasında orta yol.',v:{sig:30,pref:25},k:{kQ:1,kI:.8},rule:'gain'},
+  konfor:{n:'Konforlu',tag:'Konforlu',d:'Dik yokuşlardan ve bozuk yüzeyli yollardan kaçınır, ışığı da az olsun ister. Eşik kadar uzun sürse de önerilir.',v:{sig:20,pref:0},k:{kQ:2,kI:1.6},rule:'comfort'},
+  ozel:{n:'Özel',tag:'Özel',d:'Işık ve ana cadde ayarlarını kendin belirledin; yol konforu son seçtiğin karaktere göre.',rule:'gain'}};
+const SL=['sig','pref'];
+S.prof=store.get('prof','ara');S.prof={hizli:'denge',dar:'konfor'}[S.prof]||S.prof;if(!PROF[S.prof])S.prof='ara';
+S.profBase=store.get('profBase',S.prof==='ozel'?'ara':S.prof);if(!PROF[S.profBase]||S.profBase==='ozel')S.profBase='ara';
 for(const id of SL)$(id).value=store.get(id,(PROF[S.prof].v||PROF.ara.v)[id]);S.peakMode=store.get('peak','auto');S.thr=store.get('thr',2);S.live=store.get('live',true);
 $('ttKey').value=store.get('ttkey','');$('mbKey').value=store.get('mbkey','');
+function showTab(t){
+  $('tabRoute').hidden=t!=='route';$('tabSet').hidden=t!=='set';
+  document.querySelectorAll('[data-tab]').forEach(b=>b.toggleAttribute('aria-current',b.dataset.tab===t));
+  document.querySelectorAll('[data-tab][aria-current]').forEach(b=>b.setAttribute('aria-current','page'));
+  scrollTo({top:0});
+}
+document.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{buzz();showTab(b.dataset.tab);}));
 const fillRange=el=>el.style.setProperty('--p',((el.value-el.min)/(el.max-el.min)*100)+'%');
 const keys=()=>['ttkey','mbkey'].filter(k=>store.get(k,''));
 function segSync(attr,val){const bs=[...document.querySelectorAll(`[data-${attr}]`)];bs.forEach(b=>b.setAttribute('aria-checked',String(b.dataset[attr==='m'?'m':'g']===String(val))));
@@ -1268,7 +1290,7 @@ function segSync(attr,val){const bs=[...document.querySelectorAll(`[data-${attr}
 const lvl=p=>p===0?'yok':p<40?'hafif':p<75?'orta':'güçlü';
 function showSet(){
   $('sigV').textContent=$('sig').value+' sn';
-  for(const id of ['pref','nar','qual','inc'])$(id+'V').textContent=lvl(+$(id).value);
+  $('prefV').textContent=lvl(+$('pref').value);
   SL.forEach(id=>fillRange($(id)));
   document.querySelectorAll('[data-prof]').forEach(b=>b.setAttribute('aria-checked',String(b.dataset.prof===S.prof)));
   $('profV').textContent=S.prof==='ozel'?'Özel':'';$('profD').textContent=PROF[S.prof].d;
@@ -1278,14 +1300,14 @@ function showSet(){
   $('ttHint').textContent=!k.length?'Anahtar girilmedi':!S.live?'Kapalı':k.length===2?'TomTom + Mapbox · çift kontrol':(k[0]==='ttkey'?'Sadece TomTom':'Sadece Mapbox')+' · tek kaynak';
 }
 SL.forEach(id=>$(id).addEventListener('input',()=>{store.set(id,+$(id).value);if(S.prof!=='ozel'){S.prof='ozel';store.set('prof','ozel');}showSet();}));
-document.querySelectorAll('[data-prof]').forEach(b=>b.addEventListener('click',()=>{S.prof=b.dataset.prof;store.set('prof',S.prof);
+document.querySelectorAll('[data-prof]').forEach(b=>b.addEventListener('click',()=>{S.prof=b.dataset.prof;S.profBase=S.prof;store.set('prof',S.prof);store.set('profBase',S.prof);
   for(const id of SL){$(id).value=PROF[S.prof].v[id];store.set(id,PROF[S.prof].v[id]);}showSet();buzz();}));
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{S.peakMode=b.dataset.m;store.set('peak',S.peakMode);showSet();buzz();}));
 document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{S.thr=+b.dataset.g;store.set('thr',S.thr);showSet();buzz();if(S.res){S.res.verdict=decide(S.res);S.sel=S.res.verdict.rec;show(S.res);if(map)draw(S.res);}}));
-$('live').addEventListener('change',()=>{S.live=$('live').checked;store.set('live',S.live);showSet();buzz();if(S.live&&!keys().length){$('ttBox').open=true;$('ttBox').scrollIntoView({behavior:'smooth',block:'center'});}});
+$('live').addEventListener('change',()=>{S.live=$('live').checked;store.set('live',S.live);showSet();buzz();if(S.live&&!keys().length){showTab('set');$('ttBox').open=true;setTimeout(()=>$('ttBox').scrollIntoView({behavior:'smooth',block:'center'}),60);}});
 showSet();
 function isPeak(){if(S.peakMode==='on')return true;if(S.peakMode==='off')return false;const d=new Date(),h=d.getHours()+d.getMinutes()/60,w=d.getDay();return w>0&&w<6&&((h>=7.25&&h<9.5)||(h>=16.75&&h<19.75));}
-const params=peak=>({peak,sig:+$('sig').value*(peak?1.3:1),pref:+$('pref').value/50,kN:+$('nar').value/50,kQ:+$('qual').value/50,kI:+$('inc').value/50,left:peak?12:7,right:2,merge:peak?25:10});
+const params=peak=>({peak,sig:+$('sig').value*(peak?1.3:1),pref:+$('pref').value/50,kN:0,...PROF[S.prof==='ozel'?S.profBase:S.prof].k,left:peak?12:7,right:2,merge:peak?25:10});
 const stdParams=peak=>({peak,sig:8,pref:0,left:5,right:1,merge:0});
 
 // ---------- öğrenme durumu (erken tanımlı: link ile açılışta hesap hemen başlayabilir) ----------
@@ -1457,18 +1479,41 @@ keyUI('tomtom','ttKey','ttSave','ttS');keyUI('mapbox','mbKey','mbSave','mbS');
 const boxOf=pts=>pts.reduce((b,p)=>({s:Math.min(b.s,p.lat),n:Math.max(b.n,p.lat),w:Math.min(b.w,p.lon),e:Math.max(b.e,p.lon)}),{s:90,n:-90,w:180,e:-180});
 function tripBox(bb){const mlat=Math.max(.012,(bb.n-bb.s)*.3),mlon=Math.max(.016,(bb.e-bb.w)*.3);return {s:+(bb.s-mlat).toFixed(4),n:+(bb.n+mlat).toFixed(4),w:+(bb.w-mlon).toFixed(4),e:+(bb.e+mlon).toFixed(4)};}
 // TomTom Routing: rotamızın noktalarını "destek noktası" olarak verip TomTom'un aynı yolu kurmasını iste
-async function ttReconstruct(G,path,points,key){
-  const pts=[[G.lat[G.ef[path[0]]],G.lon[G.ef[path[0]]]]];let acc=0;
-  let total=0;for(const e of path)total+=G.el[e];const step=Math.max(25,total/180);
-  for(const e of path){acc+=G.el[e];if(acc>=step){pts.push([G.lat[G.et[e]],G.lon[G.et[e]]]);acc=0;}}
-  const last=G.et[path[path.length-1]];pts.push([G.lat[last],G.lon[last]]);
+// TomTom'a tek istek; hata olursa TomTom'un kendi hata kodunu taşır
+async function ttCall(o,d,pts,key){
   const f=p=>p[0].toFixed(6)+','+p[1].toFixed(6);
-  const url=`https://api.tomtom.com/routing/1/calculateRoute/${f(pts[0])}:${f(pts[pts.length-1])}/json?key=${encodeURIComponent(key)}&travelMode=car&traffic=false&routeType=fastest&instructionsType=none`;
-  let r;try{r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:pts.map(p=>({latitude:p[0],longitude:p[1]}))})});}
-  catch(e){throw new Error('TomTom yön kontrolüne bağlanılamadı');}
-  const txt=await r.text();if(!r.ok)throw new Error(`TomTom yön kontrolü hata verdi (${r.status})`);
-  const j=parseJSON(txt,'TomTom yön kontrolü',r.status);
-  return ((j.routes&&j.routes[0]&&j.routes[0].legs)||[]).flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]));
+  const url=`https://api.tomtom.com/routing/1/calculateRoute/${f(o)}:${f(d)}/json?key=${encodeURIComponent(key)}&travelMode=car&traffic=false&routeType=fastest`;
+  for(let attempt=0;attempt<3;attempt++){
+    let r;
+    try{r=pts?await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({supportingPoints:pts.map(p=>({latitude:+p[0].toFixed(6),longitude:+p[1].toFixed(6)}))})}):await fetch(url);}
+    catch(e){if(attempt<2){await sleep(800);continue;}const er=new Error('bağlantı kurulamadı');er.code='NET';throw er;}
+    const txt=await r.text();let j=null;try{j=JSON.parse(txt);}catch(e){}
+    if(r.ok&&j)return ((j.routes&&j.routes[0]&&j.routes[0].legs)||[]).flatMap(l=>(l.points||[]).map(p=>[p.latitude,p.longitude]));
+    const de=j&&(j.detailedError||(j.error&&{message:j.error.description||j.error}))||{},msg=(de.message||j&&j.errorText||txt||'').toString().replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').trim().slice(0,120);
+    // saniyelik istek sınırı: biraz bekleyip yeniden dene
+    if((r.status===429||(r.status===403&&/qps|rate/i.test(msg)))&&attempt<2){await sleep(1200*(attempt+1));continue;}
+    const er=new Error(`TomTom ${r.status}${de.code?' '+de.code:''}${msg?': '+msg:''}`);er.status=r.status;er.code=de.code||'';er.msg=msg;throw er;
+  }
+}
+const ptsOf=(G,path)=>{const pts=[[G.lat[G.ef[path[0]]],G.lon[G.ef[path[0]]]]];let total=0;for(const e of path)total+=G.el[e];
+  const step=Math.max(25,total/150);let acc=0;for(const e of path){acc+=G.el[e];if(acc>=step){pts.push([G.lat[G.et[e]],G.lon[G.et[e]]]);acc=0;}}
+  const last=G.et[path[path.length-1]];const lp=[G.lat[last],G.lon[last]];if(pts[pts.length-1][0]!==lp[0]||pts[pts.length-1][1]!==lp[1])pts.push(lp);return pts;};
+// TomTom'un aynı yolu kurmasını iste. TomTom rotayı bir yerde kuramazsa (CANNOT_RESTORE_BASEROUTE: genellikle tek yön ya da kapalı yol)
+// rotayı ikiye bölüp sorunlu parçayı daraltır; en küçük parçada TomTom'un kendi rotasını alır.
+async function ttReconstruct(G,path,points,key,depth=0,budget={n:0}){
+  if(++budget.n>12){const er=new Error('çok fazla istek gerekti');er.code='BUDGET';throw er;}
+  const pts=ptsOf(G,path),o=pts[0],d=pts[pts.length-1];
+  try{return await ttCall(o,d,pts,key);}
+  catch(e){
+    const rec=e.code==='CANNOT_RESTORE_BASEROUTE'||(e.status===400&&/restore|reconstruct|supporting/i.test(e.msg||''));
+    if(!rec)throw e;
+    let len=0;for(const x of path)len+=G.el[x];
+    if(path.length<4||len<400||depth>=4)return await ttCall(o,d,null,key);   // küçük parça: TomTom'un kendi yolu
+    const m=path.length>>1;
+    const a=await ttReconstruct(G,path.slice(0,m),points,key,depth+1,budget);
+    const b=await ttReconstruct(G,path.slice(m),points,key,depth+1,budget);
+    return a.concat(b);
+  }
 }
 // ---------- yükseklik (uydu ölçümlü arazi modeli; anahtarsız AWS Terrain Tiles, olmazsa Mapbox Terrain-RGB) ----------
 const DEMZ=14,demCache=new Map();
@@ -1562,7 +1607,7 @@ async function compute(points,quiet){
         const a2=robust({...params(peak),traffic:TR,sigF:SF,tblock});if(!a2){chk.state='nofix';break;}a=a2;
       }
       PROG.set(4,'ok',chk.n?(chk.names.length||1)+' sokak düzeltildi':'uygun');
-    }catch(e){chk.state='err';chk.err=e.message;PROG.set(4,'err','alınamadı');}
+    }catch(e){chk.state='err';chk.err=e.message;chk.status=e.status||0;PROG.set(4,'err',e.status===403?'anahtar izni':'alınamadı');}
   }else PROG.set(4,'skip',ttk?'kapalı':'anahtar yok');
   const b=robust({...stdParams(peak),traffic:TR,tblock})||a;
   const mkR=r=>({path:r.path,vIdx:r.vIdx,pts:coords(G,r.path),stats:stats(G,r.path,peak,TR),...steps(G,r.path,r.vIdx)});
@@ -1623,7 +1668,7 @@ function show(R,noScroll){
   const a=R.A.stats,b=R.B.stats,v=R.verdict,gm=Math.round((b.T-a.T)/60*10)/10,live=R.srcs.length>0;
   // karar kartı
   const vb=$('verdict');vb.className='verdict'+(v.rec==='A'&&v.kind!=='same'?' win':'');
-  const pf=PROF[R.prof]||PROF.ara,rn=R.prof==='ara'?'Ara sokak':R.prof==='dar'?'Dar sokaksız rota':pf.n+' rota';
+  const pf=PROF[R.prof]||PROF.ara,rn=R.prof==='ara'?'Ara sokak':pf.n+' rota';
   const gmin=R.per.length?Math.min(...R.per.map(x=>x.b-x.a)):b.T-a.T,less=b.ns-a.ns>0?(b.ns-a.ns)+' ışık daha az. ':'';
   const T=v.comfort?{
     'win':()=>gmin>=30?`${rn} ${mn(gmin)} dk da kazandırıyor`:gmin>-30?`${rn} aynı sürede`:`${rn} sadece ${mn(-gmin)} dk daha uzun`,
@@ -1656,7 +1701,7 @@ function show(R,noScroll){
   if(!R.same&&!R.per.length){const sp=document.createElement('span');sp.textContent=`Tahmin: ${sgn(b.T-a.T)}`;src.appendChild(sp);}
   for(const e of R.errs){const sp=document.createElement('span');sp.textContent=e.split(':')[0]+': alınamadı';src.appendChild(sp);}
   const ck=R.chk||{};if(ck.state!=='skip'){const sp=document.createElement('span');
-    sp.textContent=ck.state==='err'?'Yön kontrolü: alınamadı':ck.n?`Yön kontrolü: ${ck.names.length||1} sokak düzeltildi`:'Yön kontrolü: uygun';src.appendChild(sp);}
+    sp.textContent=ck.state==='err'?'Yön kontrolü yapılamadı':ck.n?`Yön kontrolü: ${ck.names.length||1} sokak düzeltildi`:'Yön kontrolü: uygun';src.appendChild(sp);}
   // rota kartları
   countUp($('aN'),mn(a.T));countUp($('bN'),mn(b.T));
   const meta=s=>`${s.ns} ışık${s.nps?` + ${s.nps} olası`:''} · ${km(s.L)}`+(live&&s.jam>50?` · sıkışık ${km(s.jam)}`:'')+` · ana cadde %${Math.round(s.maj*100)}`;
@@ -1665,24 +1710,23 @@ function show(R,noScroll){
   qualNote(R);
   selectRoute(S.sel,true);
   const ti=R.srcs.length?`Canlı trafik ${R.srcs.map(x=>x.name).join(' + ')}, ${new Date(Math.min(...R.srcs.map(x=>x.t))).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'})} itibarıyla. `:'Canlı trafik yok. ';
-  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+learnNote()+pickNote()+(R.chk&&R.chk.n?`TomTom'a göre girilemeyen ${R.chk.names.length?R.chk.names.join(', '):'bir sokak'} rotadan çıkarıldı${R.chk.state==='nofix'?' (bir kısmı için alternatif bulunamadı)':''}. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
+  $('gNote').textContent=(R.note||'')+ti+(R.peak?'Pik saat modu açık. ':'')+(R.A.nVia?`${R.A.nVia} ara durak dahil. `:'')+learnNote()+pickNote()+(R.chk&&R.chk.state==='err'?`Yön kontrolü yapılamadı (${R.chk.err})${R.chk.status===403?'; TomTom anahtarında Routing API izni açık olmayabilir':''}. `:'')+(R.chk&&R.chk.n?`TomTom'a göre girilemeyen ${R.chk.names.length?R.chk.names.join(', '):'bir sokak'} rotadan çıkarıldı${R.chk.state==='nofix'?' (bir kısmı için alternatif bulunamadı)':''}. `:'')+'Süreler tahmindir; standart rota Google tipi bir rotanın benzeridir, Google’ın kendi rotası değildir.';
   const out=$('out');if(!noScroll){out.hidden=true;void out.offsetWidth;}out.hidden=false;
   if(!noScroll)setTimeout(()=>out.scrollIntoView({behavior:'smooth',block:'start'}),120);
 }
 // Yol niteliği özeti: sadece haritada etiketli olan kısımlar için konuşur, gerisini "bilinmiyor" sayar
 function qualNote(R){
   const s=R[S.sel].stats,q=s.q,L=s.L||1,pc=x=>Math.round(x/L*100);
-  const minor=Math.max(q.minor,1),cov=Math.min(1,(Math.min(q.kw,L)+Math.min(q.ks,L))/(2*L));
+  const cov=Math.min(1,(Math.min(q.kg,L)+Math.min(q.ks,L))/(2*L));
   const lv=cov>=.6?'yüksek':cov>=.25?'orta':'düşük';
   const el=$('qNote');el.textContent='';
   const b=document.createElement('b');b.textContent=(S.sel==='A'?(PROF[R.prof]||PROF.ara).tag:'Standart')+' rota yolları: ';el.appendChild(b);
   const parts=[];
-  parts.push(q.kw?`dar sokak %${pc(q.nar)}`+(q.vnar>20?` (çok dar ${km(q.vnar)})`:''):'dar sokak: bilinmiyor');
   parts.push(q.ks?`bozuk yüzey %${pc(q.bad)}`:'yüzey: bilinmiyor');
   parts.push(q.kg?(q.steep>0?`%8'den dik yokuş ${km(q.steep)}`:'dik yokuş yok'):'eğim: bilinmiyor');
   el.append(parts.join(' · ')+'. ');
   const s2=document.createElement('span');s2.className='lv';s2.textContent='Veri '+lv;el.append(s2);
-  el.append(` Haritada genişliği %${pc(q.kw)}, yüzeyi %${pc(q.ks)} kısmı için bilgi var; bilinmeyen kısımlar kötü ya da dar sayılmadı.`+(q.kg?` Eğim uydu yükseklik ölçümünden (yaklaşık 30 m çözünürlük); kısa parçalarda birkaç puan sapabilir.`:''));
+  el.append(` Haritada yüzeyi %${pc(q.ks)} kısmı için bilgi var; bilinmeyen kısımlar bozuk sayılmadı.`+(q.kg?` Eğim uydu yükseklik ölçümünden (yaklaşık 30 m çözünürlük); kısa parçalarda birkaç puan sapabilir.`:''));
 }
 function selectRoute(r,silent){
   S.sel=r;const R=S.res;if(!R)return;
@@ -1803,9 +1847,25 @@ async function importLink(text){
 }
 $('gimp').addEventListener('click',()=>importLink($('gq').value));
 $('gq').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();importLink($('gq').value);}});
+// kutuya yapıştırınca "Al"a basmaya gerek yok
+$('gq').addEventListener('paste',e=>{const t=(e.clipboardData&&e.clipboardData.getData('text'))||'';if(t.trim()){e.preventDefault();$('gq').value=t.trim();importLink(t.trim());}});
+$('gq').addEventListener('input',()=>{const v=$('gq').value.trim();if(/^(https?:\/\/|comgooglemaps|yandexmaps|maps:)/i.test(v)&&v.length>20)importLink(v);});
+// Panodan oku: Kestirmeler linki "URL" türünde kopyaladığında readText boş dönebiliyor; o yüzden önce tüm türlere bak
+async function readClip(){
+  if(navigator.clipboard&&navigator.clipboard.read){
+    try{const items=await navigator.clipboard.read();
+      for(const it of items)for(const ty of ['text/plain','text/uri-list','text/html'])if(it.types.includes(ty)){
+        let t=await (await it.getType(ty)).text();if(ty==='text/html'){const m=t.match(/https?:[^"'<>\s]+/);t=m?m[0]:'';}
+        t=t.split('\n').find(l=>l.trim()&&!l.startsWith('#'))||'';if(t.trim())return t.trim();}
+    }catch(e){}
+  }
+  try{const t=await navigator.clipboard.readText();if(t&&t.trim())return t.trim();}catch(e){}
+  return '';
+}
 $('gpaste').addEventListener('click',async()=>{
-  try{const t=await navigator.clipboard.readText();if(!t)throw 0;importLink(t);}
-  catch(e){$('gMan').hidden=false;$('gq').focus();st('Linki kutuya yapıştırıp "Al"a bas.');}
+  const t=await readClip();
+  if(t){importLink(t);return;}
+  $('gMan').hidden=false;$('gq').value='';$('gq').focus();st('Panodan okunamadı. Linki kutuya yapıştır; kendiliğinden alınır.');
 });
 {const m=location.href.match(/[?&]g=(.*)$/);if(m){let g=m[1];if(/^https?%3A/i.test(g)){try{g=decodeURIComponent(g);}catch(e){}}
   try{history.replaceState(null,'',location.pathname);}catch(e){}importLink(g);}}
@@ -2097,7 +2157,7 @@ function showReport(t,fresh){
   if(!t.legacy){
     cell(t.sigN?dkSn(t.sigW):'–',`Işıklarda bekleme · ${t.sigN||0} ışık ölçüldü`);
     cell(t.dur?'%'+Math.round(t.mainT/t.dur*100):'–','Ana caddede geçen süre');
-    cell(t.kwT>=60?'%'+Math.round(t.narT/t.dur*100):'bilinmiyor',t.kwT>=60?`Dar sokakta geçen süre · sürenin %${Math.round(t.kwT/t.dur*100)}'i için genişlik bilgisi var`:'Dar sokak payı · haritada genişlik bilgisi yetersiz');
+    cell(t.dur?'%'+Math.round((t.minT||0)/t.dur*100):'–','Ara sokakta geçen süre');
     cell(t.pred?`${mn(t.pred)} / ${mn(t.dur)} dk`:'–','Tahmin / gerçek');
     if(t.fuelL!=null)cell('~'+trNum(t.fuelL,2)+(t.car&&t.car.fuel==='elektrik'?' kWh':' L')+(t.fuelCost!=null?' · ~'+trNum(t.fuelCost,0)+' ₺':''),`Tahmini ${t.car&&t.car.fuel==='elektrik'?'enerji':'yakıt'} · ${trNum(t.car.cons,1)} ${t.car.fuel==='elektrik'?'kWh':'L'}/100 km ortalamasıyla, ölçülmedi`);
     else cell('–','Yakıt · araç bilgisi girilirse tahmin edilir');
@@ -2137,9 +2197,9 @@ function renderTrips(){
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 $('histJson').addEventListener('click',()=>{download(`ara-sokak-surusler-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({exported:new Date().toISOString(),schema:LSCHEMA,trips:TRIPS,learn:LD2},null,1),'application/json');buzz();});
 $('histCsv').addEventListener('click',()=>{
-  const cols=['tarih','baslangic_saati','bitis_saati','varis','km','sure_dk','ort_kmsa','max_kmsa','isik_bekleme_sn','olculen_isik','ana_cadde_yuzde','dar_sokak_yuzde','tahmin_dk','profil','secilen_rota','yakit_tahmini','yakit_tl_tahmini','tamamlandi'];
+  const cols=['tarih','baslangic_saati','bitis_saati','varis','km','sure_dk','ort_kmsa','max_kmsa','isik_bekleme_sn','olculen_isik','ana_cadde_yuzde','ara_sokak_yuzde','tahmin_dk','profil','secilen_rota','yakit_tahmini','yakit_tl_tahmini','tamamlandi'];
   const q=v=>{const s=v==null?'':String(v);return /[;"\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
-  const rows=TRIPS.map(t=>{const d=new Date(t.t0);return [d.toLocaleDateString('tr-TR'),d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),new Date(t.t1).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),t.end&&t.end.label,trNum(t.dist/1000,2),trNum(t.dur/60,1),trNum(t.avg,1),t.vmax,t.sigW,t.sigN,t.dur?Math.round(t.mainT/t.dur*100):'',t.kwT>=60?Math.round(t.narT/t.dur*100):'',t.pred?trNum(t.pred/60,1):'',t.prof,t.sel,t.fuelL!=null?trNum(t.fuelL,2):'',t.fuelCost!=null?trNum(t.fuelCost,0):'',t.arrived?'evet':'hayır'].map(q).join(';');});
+  const rows=TRIPS.map(t=>{const d=new Date(t.t0);return [d.toLocaleDateString('tr-TR'),d.toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),new Date(t.t1).toLocaleTimeString('tr-TR',{hour:'2-digit',minute:'2-digit'}),t.end&&t.end.label,trNum(t.dist/1000,2),trNum(t.dur/60,1),trNum(t.avg,1),t.vmax,t.sigW,t.sigN,t.dur?Math.round(t.mainT/t.dur*100):'',t.dur?Math.round((t.minT||0)/t.dur*100):'',t.pred?trNum(t.pred/60,1):'',t.prof,t.sel,t.fuelL!=null?trNum(t.fuelL,2):'',t.fuelCost!=null?trNum(t.fuelCost,0):'',t.arrived?'evet':'hayır'].map(q).join(';');});
   download(`ara-sokak-surusler-${new Date().toISOString().slice(0,10)}.csv`,'\ufeff'+cols.join(';')+'\n'+rows.join('\n'),'text/csv');buzz();});
 $('histDel').addEventListener('click',()=>{const b=$('histDel');if(b.dataset.sure!=='1'){b.dataset.sure='1';b.textContent='Emin misin? Tekrar bas';buzz();setTimeout(()=>{b.dataset.sure='';b.textContent='Geçmişi sil';},3500);return;}
   TRIPS=[];saveLearn();renderTrips();b.dataset.sure='';b.textContent='Geçmişi sil';st('Sürüş geçmişi silindi. Öğrenilen ışık ve hız verileri duruyor.','ok');});
@@ -2189,14 +2249,52 @@ $('learnReset').addEventListener('click',()=>{
 });
 
 // --- araç ve yakıt ---
+// --- araç ve yakıt; fiyat otomatik: Petrol Ofisi il fiyatları (açık kaynak "Depo Dolu" projesinin anahtarsız JSON'u)
+const FUEL_URL='https://raw.githubusercontent.com/ozkurtomer/depo-dolu/main/data/latest.json';
+const FUELKEY={benzin:'benzin',dizel:'motorin',lpg:'lpg',hibrit:'benzin'};
+async function fuelData(force){
+  const c=store.get('fuelCache',null);
+  if(!force&&c&&Date.now()-c.t<6*3600e3)return c.d;
+  try{const r=await fetch(FUEL_URL,{cache:'no-store'});if(!r.ok)throw new Error(r.status);const d=await r.json();
+    if(!d||!d.prices)throw new Error('biçim');store.set('fuelCache',{t:Date.now(),d});return d;}
+  catch(e){return c?c.d:null;}
+}
+// otomatik açıksa güncel fiyatı ayara yaz; dönen değer: {price, date, source} ya da null
+async function autoPrice(force){
+  const car=store.get('car',{});if(!car.auto||!car.city||!FUELKEY[car.fuel||'benzin'])return null;
+  const d=await fuelData(force);const p=d&&d.prices[car.city];const v=p&&p[FUELKEY[car.fuel||'benzin']];
+  if(!(v>0))return null;
+  if(String(v)!==String(car.price)){car.price=String(v);store.set('car',car);if($('car_price'))$('car_price').value=String(v).replace('.',',');}
+  const when=p.changedAt||d.updatedAt;
+  if($('autoS'))$('autoS').textContent=`· ${d.source||'Petrol Ofisi'} ${p.name}, ${when?new Date(when).toLocaleDateString('tr-TR',{day:'numeric',month:'short'}):''}`;
+  return {price:v,when,source:d.source};
+}
 (function carUI(){
   const c=store.get('car',{});
-  for(const k of ['brand','model','year','cons','price'])$('car_'+k).value=c[k]||'';$('car_fuel').value=c.fuel||'benzin';
-  const unit=()=>{const el=$('car_fuel').value==='elektrik';$('consU').textContent=el?'kWh/100 km':'L/100 km';$('priceU').textContent=el?'₺/kWh':'₺/L';};unit();
-  const save=()=>{const o={};for(const k of ['brand','model','year','cons','price'])o[k]=$('car_'+k).value.trim();o.fuel=$('car_fuel').value;
-    o.cons=o.cons.replace(',','.');o.price=o.price.replace(',','.');store.set('car',o);unit();
-    $('carS').textContent=+o.cons>0?`Kaydedildi. Sürüş raporunda ${FUELN[o.fuel].toLocaleLowerCase('tr')} tüketimi ${trNum(+o.cons,1)} ${o.fuel==='elektrik'?'kWh':'L'}/100 km ile tahmin edilir.`:'Kaydedildi. Tüketim girilmeden yakıt tahmini yapılmaz.';};
+  if(c.city===undefined){c.city='bursa';c.auto=true;store.set('car',c);}
+  for(const k of ['brand','model','year','cons'])$('car_'+k).value=c[k]||'';$('car_fuel').value=c.fuel||'benzin';
+  $('car_price').value=(c.price||'').replace('.',',');$('car_auto').checked=!!c.auto;
+  const sel=$('car_city');
+  const fillCities=async()=>{const d=await fuelData(false);if(!d)return;const cur=store.get('car',{}).city||'';sel.textContent='';
+    const o0=document.createElement('option');o0.value='';o0.textContent='Seç…';sel.appendChild(o0);
+    for(const [k,v] of Object.entries(d.prices).sort((a,b)=>a[1].name.localeCompare(b[1].name,'tr'))){const o=document.createElement('option');o.value=k;o.textContent=v.name;sel.appendChild(o);}
+    sel.value=cur;};
+  if(c.city){const o=document.createElement('option');o.value=c.city;o.textContent=c.city==='bursa'?'Bursa':c.city;sel.appendChild(o);sel.value=c.city;}
+  $('carBox').addEventListener('toggle',()=>{if($('carBox').open){fillCities();autoPrice(false);}});
+  const unit=()=>{const f=$('car_fuel').value,el=f==='elektrik';$('consU').textContent=el?'kWh/100 km':'L/100 km';$('priceU').textContent=el?'₺/kWh':'₺/L';
+    $('car_auto').disabled=el;if(el){$('car_auto').checked=false;$('autoS').textContent='· elektrik için otomatik fiyat yok';}};
+  const save=async(ev)=>{const o=store.get('car',{});for(const k of ['brand','model','year','cons'])o[k]=$('car_'+k).value.trim();o.fuel=$('car_fuel').value;o.city=sel.value;
+    o.cons=o.cons.replace(',','.');
+    // fiyatı elle değiştirdiysen otomatik güncelleme kapanır
+    if(ev&&ev.target===$('car_price')){o.price=$('car_price').value.trim().replace(',','.');o.auto=false;$('car_auto').checked=false;$('autoS').textContent='';}
+    else o.auto=$('car_auto').checked&&!$('car_auto').disabled;
+    store.set('car',o);unit();
+    const ap=await autoPrice(ev&&ev.target===sel);
+    if(o.auto&&!ap)$('autoS').textContent=o.city?'· fiyat alınamadı, son değer kullanılır':'· şehir seç';
+    const pr=+store.get('car',{}).price;
+    $('carS').textContent=+o.cons>0?`Kaydedildi. Sürüş raporunda ${FUELN[o.fuel].toLocaleLowerCase('tr')} tüketimi ${trNum(+o.cons,1)} ${o.fuel==='elektrik'?'kWh':'L'}/100 km`+(pr>0?` ve ${trNum(pr,2)} ₺ fiyatla`:'')+' tahmin edilir.':'Kaydedildi. Tüketim girilmeden yakıt tahmini yapılmaz.';};
   document.querySelectorAll('#carBox input,#carBox select').forEach(el=>el.addEventListener('change',save));
+  unit();autoPrice(false);
 })();
 loadLearn();
 if(location.protocol==='file:')window.__AS=S; // sadece yerel test için
