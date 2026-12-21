@@ -365,7 +365,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
 <p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
 <p>Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
-<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), köşede tüm rotayı ve konumunu gösteren küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır.</p>
+<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), köşede tüm rotayı ve konumunu gösteren küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
 <p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
 <p>Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
 <p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
@@ -503,10 +503,15 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <div id="miniMap" class="minimap" hidden aria-label="Tüm rota"></div>
 <div id="accBox" class="accbox" hidden aria-hidden="true"><canvas id="accCv"></canvas><span id="ecoB" class="eco" hidden><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Eko</span></div>
 <style>
+#recenter{position:absolute;z-index:605;right:10px;bottom:calc(194px + env(safe-area-inset-bottom));height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--bord);color:var(--onBord);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:fadeUp .25s var(--ease) both}
+#recenter[hidden]{display:none}
+#recenter svg{width:20px;height:20px}
+@media (orientation:landscape) and (max-height:560px){html #recenter{right:calc(8px + env(safe-area-inset-right));bottom:calc(112px + env(safe-area-inset-bottom));height:44px}}
 #navBan{position:absolute;z-index:600;right:10px;bottom:calc(78px + env(safe-area-inset-bottom));display:flex;align-items:center;gap:8px;min-height:48px;padding:0 16px 0 10px;border-radius:26px;background:var(--card);color:var(--ink);font-weight:700;font-size:15px;box-shadow:var(--shadow)}
 #navBan svg{width:32px;height:32px;flex:none}
 </style>
 <button id="nav3dBtn" class="rp" hidden aria-label="2B / 3B görünüm">2B</button>
+<button id="recenter" class="rp" hidden aria-label="Konumuma dön"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Ortala</span></button>
 <div id="map3d" hidden></div>
 <button id="navWait" class="rp" hidden><i><b></b><b></b><b></b></i>Işıkta bekliyorum</button>
 <button id="navBan" class="rp" hidden aria-label="Sıradaki sokağa girilmiyor"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#D23B32"/><rect x="7" y="13.5" width="18" height="5" rx="1.2" fill="#fff"/></svg>Girilmez</button>
@@ -1928,6 +1933,7 @@ async function startNav(){
   openMap('nav');$('spd').hidden=false;spdShow(null);$('lim').hidden=true;
   try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
   if(meMk)meMk.remove();meMk=L.marker(sel.pts[0],{icon:meIcon(),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map);
+  hookFree();$('recenter').hidden=true;
   miniInit(S.nav);$('accBox').hidden=false;$('ecoB').hidden=true;$('wx').hidden=true;wxUpdate(S.nav);
   watchGPS(S.nav);
   S.nav.tick=setInterval(navTick,2000);
@@ -1943,7 +1949,7 @@ function endNav(silent){
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
   if(nav.raf)cancelAnimationFrame(nav.raf);nav.raf=null;
-  if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;closeMap();
+  if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;$('recenter').hidden=true;closeMap();
   if(trip&&silent!==true)setTimeout(()=>showReport(trip,true),350);
 }
 // uygulama ön plana dönünce konum akışı durmuşsa yeniden başlat
@@ -2475,8 +2481,37 @@ function animLoop(nav,t){
   if(nav.hdD==null)nav.hdD=hdT;else{const d=((hdT-nav.hdD+540)%360)-180;nav.hdD=(nav.hdD+d*Math.min(1,dt*5)+360)%360;}
   const [la,lo]=st.ll;nav.dispLL=st.ll;
   meMk.setLatLng(st.ll);const el=meMk.getElement&&meMk.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdD}deg)`;
-  if(nav.on3d&&ml){me3d.setLngLat([lo,la]).setRotation(nav.hdD);ml.jumpTo({center:[lo,la],bearing:nav.hdD,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad()});}
-  else follow2dNow(la,lo);
+  if(nav.on3d&&ml){me3d.setLngLat([lo,la]).setRotation(nav.hdD);if(!nav.free&&!nav.touch)ml.jumpTo({center:[lo,la],bearing:nav.hdD,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad()});}
+  else if(!nav.free)follow2dNow(la,lo);
+}
+// Sürerken haritayı elle kaydırma: takip durur, "Ortala" düğmesi çıkar
+function goFree(){const nav=S.nav;if(!nav||nav.free)return;nav.free=true;$('recenter').hidden=false;}
+function recenter(){
+  const nav=S.nav;if(!nav)return;buzz();$('recenter').hidden=true;
+  const ll=nav.dispLL||nav.pos;
+  if(ll&&nav.on3d&&ml){ml.easeTo({center:[ll[1],ll[0]],bearing:nav.hdD||0,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad(),duration:600});setTimeout(()=>{if(S.nav===nav)nav.free=false;},620);}
+  else if(ll){const z=17,p=navPad(),c=map.project(ll,z),dx=(p.left-p.right)/2,dy=isLand()?0:Math.round(innerHeight*.08);map.flyTo(map.unproject(c.subtract([dx,dy]),z),z,{duration:.5});setTimeout(()=>{if(S.nav===nav)nav.free=false;},540);}
+  else nav.free=false;
+}
+$('recenter').addEventListener('click',recenter);
+let freeHooked=false;
+function hookFree(){
+  if(freeHooked||!map)return;freeHooked=true;
+  // 2B: sürükleme ve iki parmakla yakınlaştırma (programın kendi hareketleri bu olayları tetiklemez)
+  map.on('dragstart',()=>{if(S.nav&&!S.nav.on3d)goFree();});
+  map.getContainer().addEventListener('touchstart',e=>{if(S.nav&&!S.nav.on3d&&e.touches.length>1)goFree();},{passive:true});
+  map.getContainer().addEventListener('wheel',()=>{if(S.nav&&!S.nav.on3d)goFree();},{passive:true});
+}
+function hookFree3d(m){
+  // 3B: kamera her karede güncellendiği için parmak ekrana değdiği anda takip duraklatılır (yoksa kaydırma iptal olur);
+  // parmak kayarsa serbest moda geçilir, sadece dokunup bırakırsan takip sürer
+  const el=$('map3d');let st=null;
+  el.addEventListener('pointerdown',e=>{if(!S.nav||!S.nav.on3d)return;st=[e.clientX,e.clientY];S.nav.touch=true;});
+  el.addEventListener('pointermove',e=>{if(st&&Math.hypot(e.clientX-st[0],e.clientY-st[1])>6){goFree();st=null;}});
+  const up=()=>{st=null;if(S.nav)S.nav.touch=false;};el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);
+  el.addEventListener('touchstart',e=>{if(S.nav&&S.nav.on3d&&e.touches.length>1)goFree();},{passive:true});
+  el.addEventListener('wheel',()=>{if(S.nav&&S.nav.on3d)goFree();},{passive:true});
+  for(const ev of ['dragstart','zoomstart','rotatestart','pitchstart'])m.on(ev,e=>{if(e&&e.originalEvent&&S.nav&&S.nav.on3d)goFree();});
 }
 // mini harita: tüm rota ve konum; dokununca büyür
 let mini=null,miniLay=null,miniMe=null;
@@ -2714,7 +2749,7 @@ async function ensure3d(){
   const el=document.createElement('div');el.className='me3d';
   el.innerHTML=ARW;
   me3d=new maplibregl.Marker({element:el,rotationAlignment:'map',pitchAlignment:'map'}).setLngLat([29.06,40.195]).addTo(m);
-  ml=m;return m;
+  hookFree3d(m);ml=m;return m;
 }
 function route3d(nav){
   if(!ml)return;const A=nav.A,G=S.res.G;
@@ -2749,7 +2784,7 @@ async function apply3d(){
   catch(e){nav.on3d=false;$('map3d').hidden=true;S.view3d=false;$('nav3dBtn').textContent='3B';$('navTxt').textContent='3B harita açılamadı, 2B devam ediyor';}
 }
 addEventListener('resize',()=>{const nav=S.nav;if(!nav||!nav.pos)return;if(map)map.invalidateSize();if(nav.on3d&&ml){ml.resize();cam3d(nav,nav.pos[0],nav.pos[1],null,0);}else if(map)follow2d(nav.pos[0],nav.pos[1]);});
-$('nav3dBtn').addEventListener('click',()=>{S.view3d=!S.view3d;store.set('view3d',S.view3d);buzz();apply3d();});
+$('nav3dBtn').addEventListener('click',()=>{if(S.nav){S.nav.free=false;$('recenter').hidden=true;}S.view3d=!S.view3d;store.set('view3d',S.view3d);buzz();apply3d();});
 }
 </script>
 </body>
