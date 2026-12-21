@@ -365,7 +365,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
 <p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
 <p>Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
-<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), köşede tüm rotayı ve konumunu gösteren küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
+<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
 <p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
 <p>Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
 <p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
@@ -399,16 +399,17 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 .me2d{background:none;border:0}.me2d-in{width:40px;height:40px;will-change:transform}.me2d-in svg{width:40px;height:40px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.35))}
 .wx{flex:none;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;padding-left:10px;border-left:1px solid rgba(255,255,255,.25)}
 .wx i{font-style:normal;font-size:20px;line-height:1}
-.minimap{position:absolute;z-index:590;right:10px;top:calc(94px + env(safe-area-inset-top));width:112px;height:112px;border-radius:16px;overflow:hidden;box-shadow:var(--shadow);border:2px solid var(--card);background:var(--field);transition:width .25s var(--ease),height .25s var(--ease)}
-.minimap.big{width:min(70vw,300px);height:min(45vh,240px)}
+.minimap{position:absolute;z-index:590;left:calc(10px + env(safe-area-inset-left));top:calc(96px + env(safe-area-inset-top));width:112px;height:112px;border-radius:16px;overflow:hidden;box-shadow:0 4px 14px rgba(0,0,0,.12);border:1.5px solid color-mix(in srgb,var(--card) 70%,transparent);background:color-mix(in srgb,var(--field) 45%,transparent);opacity:.62;transition:width .25s var(--ease),height .25s var(--ease),opacity .25s}
+.minimap .leaflet-tile-pane{opacity:.75}
+.minimap.big{width:min(70vw,300px);height:min(45vh,240px);opacity:.95}
 .minimap .leaflet-control-container{display:none}
 .accbox{position:absolute;z-index:590;left:84px;right:150px;bottom:calc(82px + env(safe-area-inset-bottom));height:40px;border-radius:12px;background:color-mix(in srgb,var(--card) 55%,transparent);pointer-events:none}
 .accbox canvas{width:100%;height:100%;display:block;opacity:.75}
 .eco{position:absolute;right:6px;top:3px;display:flex;align-items:center;gap:3px;font-size:11px;font-weight:700;color:#3FA34D}
 .eco svg{width:12px;height:12px}
 @media (orientation:landscape) and (max-height:560px){
-  html .minimap{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:168px;height:118px}
-  html .minimap.big{width:min(46vw,360px);height:min(70vh,260px)}
+  html .minimap{top:calc(72px + env(safe-area-inset-top));left:calc(8px + env(safe-area-inset-left));right:auto;width:150px;height:104px}
+  html .minimap.big{width:min(44vw,380px);height:min(calc(100vh - var(--miniTop,72px) - 124px),240px)}
   html .accbox{left:calc(8px + env(safe-area-inset-left));right:auto;width:min(44vw,380px);bottom:calc(64px + env(safe-area-inset-bottom));height:46px}
   html #navWait{right:auto;left:calc(min(44vw,380px) + 20px + env(safe-area-inset-left));top:calc(8px + env(safe-area-inset-top))}
   html .wx{font-size:15px}html .wx i{font-size:17px}
@@ -1041,7 +1042,7 @@ function parseGmaps(str){
   const num=x=>{const m=/^\s*(-?\d{1,2}(?:\.\d+)?)\s*,\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(x||'');return m?{lat:+m[1],lon:+m[2]}:null;};
   const ME=/^(|konumum|konumunuz|mevcut konum|my location|current location|your location)$/i;
   const short=t=>t.split(',').slice(0,2).join(',').trim();
-  const mk=(t,c)=>{t=String(t||'').replace(/\+/g,' ').trim();const n=num(t);if(n)return {...n,label:'Nokta '+n.lat.toFixed(4)+', '+n.lon.toFixed(4)};if(c)return {...c,label:short(t)||'Seçilen yer'};if(ME.test(t))return {me:true,label:'Konumum'};return {q:t,label:short(t)};};
+  const mk=(t,c)=>{t=String(t||'').replace(/\+/g,' ').trim();const n=num(t);if(n)return {...n,label:'Nokta '+n.lat.toFixed(4)+', '+n.lon.toFixed(4)};if(ME.test(t))return {me:true,label:'Konumum'};if(c)return {...c,label:short(t)||'Seçilen yer'};return {q:t,label:short(t)};};
   const sp=u.searchParams,pts=[];
   if(/yandex\./i.test(host)){
     // Yandex: rtext=enlem,boylam~enlem,boylam~… (boş ilk nokta = mevcut konum); ya da pt/ll = boylam,enlem
@@ -1054,8 +1055,10 @@ function parseGmaps(str){
   }else if(/maps\.apple\.com/i.test(host)&&!sp.has('daddr')&&(sp.get('coordinate')||sp.get('ll'))){
     const c=num(sp.get('coordinate')||sp.get('ll'));if(c)pts.push({me:true,label:'Konumum'},{...c,label:short(sp.get('name')||sp.get('q')||'Hedef')});
   }else if(sp.has('saddr')||sp.has('daddr')){
-    const geo=(sp.get('geocode')||'').split(';').map(x=>x?pbCoords(x):null);
-    [sp.get('saddr')||'',...(sp.get('daddr')||'').split(/\s+to:\s*/i)].forEach((t,i)=>pts.push(mk(t,geo[i])));
+    // geocode listesi boş başlangıcı (konumum) atlayabiliyor: listeyi sondan hizala
+    const names=[sp.get('saddr')||'',...(sp.get('daddr')||'').split(/\s+to:\s*/i)];
+    const geo=(sp.get('geocode')||'').split(';').map(x=>x?pbCoords(x):null),off=Math.max(0,names.length-geo.length);
+    names.forEach((t,i)=>pts.push(mk(t,i>=off?geo[i-off]:null)));
   }else if(sp.has('destination')){
     pts.push(mk(sp.get('origin')||''));
     (sp.get('waypoints')||'').split('|').filter(Boolean).forEach(w=>pts.push(mk(w)));
@@ -1614,7 +1617,8 @@ async function compute(points,quiet){
   PROG.set(3,'run','');await tick();
   let note='';
   const legs=P=>{const path=[],vIdx=[];for(let i=0;i<last;i++){if(nodes[i]===nodes[i+1])continue;const r=route(G,nodes[i],nodes[i+1],P);if(!r)return null;path.push(...r);if(i+1<last)vIdx.push(path.length);}return path.length?{path,vIdx}:null;};
-  if(nodes.every((n,i)=>i===0||n===nodes[i-1]))throw new Error('Başlangıç ve varış aynı noktaya denk geliyor; daha uzak bir varış seç.');
+  if(nodes.every((n,i)=>i===0||n===nodes[i-1])){const d=Math.round(hav(points[0].lat,points[0].lon,points[last].lat,points[last].lon));
+    throw new Error(`Başlangıç (${points[0].label||'?'}) ve varış (${points[last].label||'?'}) aynı noktaya denk geliyor (aralarında ${d} m). Daha uzak bir varış seç.`);}
   // bulunamazsa sırayla gevşet: önce "kapalı yol" bilgisini yumuşat, sonra dönüş yasaklarını yok say
   const TRsoft=TR?TR.map(v=>v<0?.05:v):null;
   const robust=P=>{let r=legs(P);if(r)return r;
@@ -1933,7 +1937,7 @@ async function startNav(){
   openMap('nav');$('spd').hidden=false;spdShow(null);$('lim').hidden=true;
   try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
   if(meMk)meMk.remove();meMk=L.marker(sel.pts[0],{icon:meIcon(),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map);
-  hookFree();$('recenter').hidden=true;
+  hookFree();$('recenter').hidden=true;map.options.zoomSnap=0;
   miniInit(S.nav);$('accBox').hidden=false;$('ecoB').hidden=true;$('wx').hidden=true;wxUpdate(S.nav);
   watchGPS(S.nav);
   S.nav.tick=setInterval(navTick,2000);
@@ -1949,7 +1953,7 @@ function endNav(silent){
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
   if(nav.raf)cancelAnimationFrame(nav.raf);nav.raf=null;
-  if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;$('recenter').hidden=true;closeMap();
+  if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;$('recenter').hidden=true;map.options.zoomSnap=1;closeMap();
   if(trip&&silent!==true)setTimeout(()=>showReport(trip,true),350);
 }
 // uygulama ön plana dönünce konum akışı durmuşsa yeniden başlat
@@ -2002,7 +2006,7 @@ function etaShow(nav,along){
   $('etaS').textContent=`${rem<60?'1 dk’dan az':mn(rem)+' dk'} · ${km(dist)}`;
   const c=etaConf(nav);$('etaC').textContent='Tahmin güveni: '+c;$('etaC').className=c==='yüksek'?'hi':c==='düşük'?'lo':'';
 }
-function navTick(){
+function navTick(){placeMini();
   const nav=S.nav;if(!nav)return;
   if(Date.now()-nav.lastFix>6000){spdShow(null);$('spdR').classList.remove('over');}
   if(Date.now()-(nav.wxT||0)>15*60e3)wxUpdate(nav);
@@ -2469,7 +2473,11 @@ function animState(nav,now){
   return {ll:[an.l0[0]+(an.l1[0]-an.l0[0])*f,an.l0[1]+(an.l1[1]-an.l0[1])*f]};
 }
 function routeBrg(A,along){const T=A.cum[A.cum.length-1],a=pointAt(A,Math.max(0,along-8)),b=pointAt(A,Math.min(T,along+12));return brg(a[0],a[1],b[0],b[1]);}
-function follow2dNow(lat,lon){const z=Math.max(map.getZoom(),17),p=navPad(),c=map.project([lat,lon],z),dx=(p.left-p.right)/2,dy=isLand()?0:Math.round(innerHeight*.08);
+// Hıza göre yakınlık: yavaşken yakın, hızlanınca uzak (zoom-out); ani değişmesin diye yumuşak geçiş
+function zoomTarget(v){v=v||0;return v<=10?.3:v<=20?.3*(20-v)/10:-Math.min(1.8,(v-20)/60*1.8);}
+function zoomStep(nav,dt){const tg=zoomTarget(nav.v);if(nav.zS==null)nav.zS=tg;else nav.zS+=(tg-nav.zS)*(1-Math.exp(-dt/1.6));return nav.zS;}
+function navZoom(nav,d3){const b=d3?(isLand()?17:17.4):17;return b+((nav&&nav.zS)||0);}
+function follow2dNow(lat,lon){const z=navZoom(S.nav,false),p=navPad(),c=map.project([lat,lon],z),dx=(p.left-p.right)/2,dy=isLand()?0:Math.round(innerHeight*.08);
   map.setView(map.unproject(c.subtract([dx,dy]),z),z,{animate:false});}
 function animLoop(nav,t){
   if(S.nav!==nav){nav.raf=null;return;}
@@ -2479,9 +2487,9 @@ function animLoop(nav,t){
   if(hdT==null||isNaN(hdT))hdT=nav.hdD==null?0:nav.hdD;
   const dt=Math.min(.1,(t-(nav.tPrev||t))/1000);nav.tPrev=t;
   if(nav.hdD==null)nav.hdD=hdT;else{const d=((hdT-nav.hdD+540)%360)-180;nav.hdD=(nav.hdD+d*Math.min(1,dt*5)+360)%360;}
-  const [la,lo]=st.ll;nav.dispLL=st.ll;
+  const [la,lo]=st.ll;nav.dispLL=st.ll;zoomStep(nav,dt);
   meMk.setLatLng(st.ll);const el=meMk.getElement&&meMk.getElement();if(el&&el.firstChild)el.firstChild.style.transform=`rotate(${nav.hdD}deg)`;
-  if(nav.on3d&&ml){me3d.setLngLat([lo,la]).setRotation(nav.hdD);if(!nav.free&&!nav.touch)ml.jumpTo({center:[lo,la],bearing:nav.hdD,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad()});}
+  if(nav.on3d&&ml){me3d.setLngLat([lo,la]).setRotation(nav.hdD);if(!nav.free&&!nav.touch)ml.jumpTo({center:[lo,la],bearing:nav.hdD,pitch:isLand()?55:60,zoom:navZoom(nav,true),padding:navPad()});}
   else if(!nav.free)follow2dNow(la,lo);
 }
 // Sürerken haritayı elle kaydırma: takip durur, "Ortala" düğmesi çıkar
@@ -2489,8 +2497,8 @@ function goFree(){const nav=S.nav;if(!nav||nav.free)return;nav.free=true;$('rece
 function recenter(){
   const nav=S.nav;if(!nav)return;buzz();$('recenter').hidden=true;
   const ll=nav.dispLL||nav.pos;
-  if(ll&&nav.on3d&&ml){ml.easeTo({center:[ll[1],ll[0]],bearing:nav.hdD||0,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad(),duration:600});setTimeout(()=>{if(S.nav===nav)nav.free=false;},620);}
-  else if(ll){const z=17,p=navPad(),c=map.project(ll,z),dx=(p.left-p.right)/2,dy=isLand()?0:Math.round(innerHeight*.08);map.flyTo(map.unproject(c.subtract([dx,dy]),z),z,{duration:.5});setTimeout(()=>{if(S.nav===nav)nav.free=false;},540);}
+  if(ll&&nav.on3d&&ml){ml.easeTo({center:[ll[1],ll[0]],bearing:nav.hdD||0,pitch:isLand()?55:60,zoom:navZoom(nav,true),padding:navPad(),duration:600});setTimeout(()=>{if(S.nav===nav)nav.free=false;},620);}
+  else if(ll){const z=navZoom(nav,false),p=navPad(),c=map.project(ll,z),dx=(p.left-p.right)/2,dy=isLand()?0:Math.round(innerHeight*.08);map.flyTo(map.unproject(c.subtract([dx,dy]),z),z,{duration:.5});setTimeout(()=>{if(S.nav===nav)nav.free=false;},540);}
   else nav.free=false;
 }
 $('recenter').addEventListener('click',recenter);
@@ -2515,8 +2523,11 @@ function hookFree3d(m){
 }
 // mini harita: tüm rota ve konum; dokununca büyür
 let mini=null,miniLay=null,miniMe=null;
+// küçük harita: sol üstteki yön barının hemen altında
+function placeMini(){const t=$('navTop'),m=$('miniMap');if(!t||t.hidden||m.hidden)return;const r=t.getBoundingClientRect();m.style.top=Math.round(r.bottom+8)+'px';m.style.setProperty('--miniTop',Math.round(r.bottom+8)+'px');}
+addEventListener('resize',()=>setTimeout(placeMini,60));addEventListener('orientationchange',()=>setTimeout(placeMini,300));
 function miniInit(nav){
-  $('miniMap').hidden=false;$('miniMap').classList.remove('big');
+  $('miniMap').hidden=false;$('miniMap').classList.remove('big');requestAnimationFrame(placeMini);
   if(!mini){
     mini=L.map('miniMap',{zoomControl:false,attributionControl:false,dragging:false,touchZoom:false,doubleClickZoom:false,scrollWheelZoom:false,boxZoom:false,keyboard:false});
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19}).addTo(mini);miniLay=L.layerGroup().addTo(mini);
@@ -2772,7 +2783,7 @@ function cam3d(nav,lat,lon,heading,speed){
   // ani dönüşleri yumuşat
   if(nav.hd!=null){let d=((hd-nav.hd+540)%360)-180;hd=nav.hd+d*.6;}nav.hd=hd;
   me3d.setLngLat([lon,lat]).setRotation(hd);
-  ml.easeTo({center:[lon,lat],bearing:hd,pitch:isLand()?55:60,zoom:isLand()?17:17.4,padding:navPad(),duration:900,easing:t=>t});
+  ml.easeTo({center:[lon,lat],bearing:hd,pitch:isLand()?55:60,zoom:navZoom(nav,true),padding:navPad(),duration:900,easing:t=>t});
 }
 async function apply3d(){
   const nav=S.nav;if(!nav)return;
