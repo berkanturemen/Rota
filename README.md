@@ -44,11 +44,18 @@ OpenStreetMap'te bir sokak yanlışlıkla çift yön girilmiş olabilir. Bu yüz
 ### Navigasyon
 - **Sesli adım adım yönlendirme** (Türkçe), ekranın kapanmaması, rotadan çıkınca otomatik yeniden hesaplama.
 - **3B sürüş ekranı:** Harita gidiş yönüne döner, binalar yükselir. İstersen tek dokunuşla 2B'ye geçilir.
+- **Akıcı imleç:** GPS saniyede bir konum verir; aradaki hareket rota üzerinde saniyede 60 kare canlandırılır. Bordo ok, gidiş yönüne yumuşakça döner.
+- **Mini rota haritası:** Yön barının altındaki yarı saydam küçük haritada rotanın tamamı ve konumun görünür; dokununca büyür.
+- **Hıza göre yakınlık:** Hızlandıkça harita uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır.
+- **Serbest kaydırma:** Sürerken haritayı parmakla gezebilirsin; "Ortala" ile konumuna dönersin.
+- **Dururken sabit imleç:** Işıkta beklerken GPS'in oynaması imleci titretmez.
+- **Hava durumu:** Üst barda o anki hava ve sıcaklık görünür.
+- **Hızlanma çizgisi:** Son bir dakikanın hızlanmaları yeşil, yavaşlamaları kırmızı çizilir. Sakin ve makul hızda gidiyorsan köşesinde "Eko" yazar.
 - **GPS hız göstergesi.** Hız sıçramaları elenir; konum zayıfsa uydurma sayı yerine "—" gösterilir.
 - **Hız sınırı:** Sadece haritada o yol için girilmişse gösterilir. Hız sınırı uydurulmaz.
 - **Tahmini varış:** Kalan yolun her parçası için ayrı hesaplanır, tahminin güven düzeyi de yanında yazar. Anlık hızın kalan yolun tamamına uygulanmaz.
 - **"Girilmez" düğmesi:** Uygulama seni girilmez bir sokağa döndürmek isterse tek dokunuş yeter. Sokak o yönde kapatılır, rota anında yenilenir.
-- **"Işıkta bekliyorum" düğmesi:** Araç dururken çıkar. Basarsan önündeki kavşak ışık olarak kaydedilir.
+- **"Işıkta bekliyorum" düğmesi:** Araç dururken çıkan büyük yuvarlak düğme. Basarsan önündeki kavşak ışık olarak kaydedilir.
 - **Yatay ekran desteği:** Talimatlar solda dar bir sütunda durur, harita ve imleç sağda kalır.
 
 ### Google, Apple ve Yandex ile birlikte çalışma
@@ -59,7 +66,7 @@ OpenStreetMap'te bir sokak yanlışlıkla çift yön girilmiş olabilir. Bu yüz
 ### Senden öğrenir
 - **Işık beklemeleri:** Her ışıkta gerçekte kaç saniye beklediğin, gün ve saat dilimine göre ölçülür. Hafta içi sabah, gündüz, akşam, gece ve hafta sonu ayrı tutulur.
 - **Gerçek hızın:** Her yol türünde gerçekte ne hızla gittiğin varsayılan hızın yerine geçer.
-- **Haritada olmayan ışıklar:** İki farklı günde durduğun ve ışığı bilinmeyen kavşaklar ışık kabul edilir. Sürüş sonrasında "ışık var mıydı?" diye de sorulur.
+- **Haritada olmayan ışıklar:** İki farklı günde durduğun ve ışığı bilinmeyen kavşaklar ışık kabul edilir. Sürüş sonrasında "ışık var mıydı?" diye de sorulur; "Göster" ile kavşağın yeri haritada açılır.
 - **Alışkanlıklar:** Sürerken defalarca terk ettiğin ara sokaklar hafifçe daha az tercih edilir. Seçtiğin ayarlar kendiliğinden değiştirilmez.
 - **Hatalı ölçümler ayıklanır.** Zayıf GPS, kesintili takip ve uzun duruşlar ölçüme katılmaz. Tek sürüşten sonuç çıkarılmaz.
 
@@ -151,7 +158,7 @@ Konum/adres ──► Yol ağı (OpenStreetMap, Overpass)
 
 - **Hesap yok, sunucu yok, analitik yok.**
 - **Sürüş geçmişi, öğrenilen ışıklar ve hızlar sadece telefonda tutulur.** Hiçbir yere gönderilmez.
-- **Dış servislere giden tek şey, rota için gereken veridir:** bölge sınırları (yol ağı, trafik ve yükseklik karoları), rota noktaları (TomTom yön kontrolü) ve aranan adres (Nominatim).
+- **Dış servislere sadece rota için gereken veri gider:** bölge sınırları (yol ağı, trafik ve yükseklik karoları), rota noktaları (TomTom yön kontrolü), aranan adres (Nominatim) ve yaklaşık 100 metreye yuvarlanmış konum (hava durumu).
 - **Veriler senin kontrolünde:** Geçmişi istediğin zaman indirebilir ya da silebilirsin.
 
 ---
@@ -178,9 +185,10 @@ Konum/adres ──► Yol ağı (OpenStreetMap, Overpass)
 | [AWS Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) (Mapzen) | Uydu yükseklik verisi (SRTM tabanlı) |
 | [OpenFreeMap](https://openfreemap.org/) | 3B sürüş ekranı harita stili |
 | [Depo Dolu](https://github.com/ozkurtomer/depo-dolu) (MIT) | Petrol Ofisi il akaryakıt fiyatları |
+| [Open-Meteo](https://open-meteo.com/) (CC BY 4.0) | Hava durumu |
 | [Leaflet](https://leafletjs.com/) · [MapLibre GL JS](https://maplibre.org/) | Harita çizimi |
 
-Harita verileri © OpenStreetMap katkıcıları.
+Harita verileri © OpenStreetMap katkıcıları. Hava durumu verileri: Open-Meteo.com (CC BY 4.0).
 
 ---
 
@@ -204,7 +212,7 @@ Harita verileri © OpenStreetMap katkıcıları.
 - An edge-based Dijkstra router runs on OpenStreetMap data, with turn costs, turn restrictions and clustered traffic-light penalties.
 - It uses two independent live-traffic sources (TomTom and Mapbox) and recommends the side-street route only if both show a gain of at least a set number of minutes.
 - TomTom route reconstruction cross-checks one-way streets that may be mapped wrongly in OpenStreetMap.
-- Turn-by-turn voice guidance in Turkish and a 3D driving view (MapLibre).
+- Turn-by-turn voice guidance in Turkish, a 3D driving view (MapLibre), a smoothly animated cursor, a route overview mini map, weather, and a live acceleration strip.
 - It learns from your drives: real wait time at each light by time of day, your real speeds, and traffic lights missing from the map.
 - Trip reports with fuel estimates. No accounts, no server, no tracking; all personal data stays on the device.
 

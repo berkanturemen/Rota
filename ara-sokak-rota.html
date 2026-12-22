@@ -511,6 +511,9 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <div id="miniMap" class="minimap" hidden aria-label="Tüm rota"></div>
 <div id="accBox" class="accbox" hidden aria-hidden="true"><canvas id="accCv"></canvas><span id="ecoB" class="eco" hidden><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Eko</span></div>
 <style>
+#thx{position:fixed;z-index:3000;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 20px;border-radius:18px;background:#5E6136;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:calc(100vw - 32px)}
+#thx b{font-size:16px}#thx span{font-size:13px;opacity:.92}
+#thx.on{transform:translate(-50%,0);opacity:1}
 #recenter{position:absolute;z-index:605;right:10px;bottom:calc(194px + env(safe-area-inset-bottom));height:48px;padding:0 16px 0 12px;border-radius:24px;background:var(--bord);color:var(--onBord);font-weight:700;font-size:15px;display:flex;align-items:center;gap:6px;box-shadow:0 8px 22px rgba(0,0,0,.3);animation:fadeUp .25s var(--ease) both}
 #recenter[hidden]{display:none}
 #recenter svg{width:20px;height:20px}
@@ -1917,9 +1920,18 @@ document.addEventListener('visibilitychange',()=>{const nav=S.nav;if(document.vi
 // --- hız: GPS hızı; yoksa ardışık iki iyi konumdan; sıçramalar ve zayıf doğruluk elenir ---
 function speedFilter(nav,p){
   const c=p.coords,t=p.timestamp||Date.now();let v=null;
-  if(c.accuracy<=30&&c.speed!=null&&!isNaN(c.speed)&&c.speed>=0)v=c.speed;
-  else if(c.accuracy<=20&&nav.pf&&nav.pf.acc<=20){const dt=(t-nav.pf.t)/1000;if(dt>=1&&dt<=5)v=hav(nav.pf.lat,nav.pf.lon,c.latitude,c.longitude)/dt;}
+  if(c.accuracy<=30&&c.speed!=null&&!isNaN(c.speed)&&c.speed>=0){v=c.speed;nav.gsOK=true;}
+  else if(nav.gsOK&&c.speed!=null&&c.speed<0)v=0;                     // iPhone: hız -1 = duruyor/çok yavaş
+  else if(c.accuracy<=20&&nav.pf&&nav.pf.acc<=20){const dt=(t-nav.pf.t)/1000;if(dt>=1&&dt<=5){const dd=hav(nav.pf.lat,nav.pf.lon,c.latitude,c.longitude);
+    v=dd<Math.max(c.accuracy,nav.pf.acc)*.6+2?0:dd/dt;}}            // doğruluk payı içindeki kayma hız değil, GPS gürültüsü
   nav.pf={lat:c.latitude,lon:c.longitude,t,acc:c.accuracy};
+  // duruş algılama: son 5 sn'deki konumlar birbirine yakınsa araç duruyor (iPhone dururken hız vermez: -1)
+  const H=nav.hist||(nav.hist=[]);H.push([c.latitude,c.longitude,t]);while(H.length&&t-H[0][2]>3200)H.shift();
+  const gs=c.speed!=null&&c.speed>=0?c.speed:null;
+  if(H.length>=3&&t-H[0][2]>=1800&&!(gs>1.5)){const lim=Math.max(10,Math.min(25,c.accuracy*1.2));
+    let far=0;for(const h of H)for(const g of H)far=Math.max(far,hav(h[0],h[1],g[0],g[1]));
+    if(far<lim){nav.vt=t;nav.v=0;nav.stillGps=true;return 0;}}
+  nav.stillGps=false;
   if(v==null||v>70)return nav.v;                                    // 250 km/sa üstü: hatalı ölçüm
   if(nav.v!=null&&nav.vt){const dt=Math.max(.5,(t-nav.vt)/1000);if(Math.abs(v-nav.v/3.6)>8*dt)return nav.v;}  // fiziksel olmayan sıçrama
   const kmh=v*3.6,prev=nav.v==null?kmh:nav.v;nav.vt=t;
@@ -2387,8 +2399,14 @@ $('navWait').addEventListener('click',()=>{
   syncSig();saveLearn();
   // bu bekleyişi de ölç
   if(nav.rec&&q.at!=null)nav.rec.sg.push({key:k,la,lo,at:q.at,stop:nav.stoppedFor||0,near:2,done:false});
-  nav.waitDone=true;$('navWait').hidden=true;say('Işık kaydedildi');
+  nav.waitDone=true;$('navWait').hidden=true;say('Işık kaydedildi');thanks();
 });
+// geri bildirim kaydedilince kısa teşekkür
+function thanks(){
+  let el=$('thx');if(!el){el=document.createElement('div');el.id='thx';el.setAttribute('role','status');document.body.appendChild(el);}
+  el.innerHTML='<b>✓ Kaydedildi</b><span>İşbirliğiniz için teşekkür ederiz</span>';
+  el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600);
+}
 // rapor: ışığı bilinmeyen kavşaklarda duruşlar → var / yok
 function stopReview(box,t,fresh){
   const list=(t.stops||[]).filter(s=>!s.auto&&!LD2.lsig[s.k]&&!(LD2.cand[s.k]&&LD2.cand[s.k].no));
@@ -2403,9 +2421,9 @@ function stopReview(box,t,fresh){
     const toggle=()=>{buzz();rqMap(li,s,fresh?t:null,pin);};tx.addEventListener('click',toggle);tx.append(document.createElement('br'),pin);
     const bb=document.createElement('span');bb.className='yn';
     const yes=document.createElement('button');yes.className='rp';yes.textContent='Var';const no=document.createElement('button');no.className='rp';no.textContent='Yok';
-    yes.addEventListener('click',()=>{LD2.lsig[s.k]={la:s.la,lo:s.lo,src:'onay',t:Date.now()};if(LD2.cand[s.k])LD2.cand[s.k].no=false;syncSig();saveLearn();bb.textContent='Işık kaydedildi';buzz();});
+    yes.addEventListener('click',()=>{LD2.lsig[s.k]={la:s.la,lo:s.lo,src:'onay',t:Date.now()};if(LD2.cand[s.k])LD2.cand[s.k].no=false;syncSig();saveLearn();bb.textContent='Işık kaydedildi';buzz();thanks();});
     no.addEventListener('click',()=>{const c=LD2.cand[s.k]||(LD2.cand[s.k]={la:s.la,lo:s.lo,n:0,days:[],w:[]});c.no=true;delete LD2.lsig[s.k];
-      if(!UF.del.some(([a,b])=>hav(a,b,s.la,s.lo)<20)){UF.del.push([s.la,s.lo]);store.set('sigfix',UF);}syncSig();saveLearn();bb.textContent='Işık yok olarak kaydedildi';buzz();});
+      if(!UF.del.some(([a,b])=>hav(a,b,s.la,s.lo)<20)){UF.del.push([s.la,s.lo]);store.set('sigfix',UF);}syncSig();saveLearn();bb.textContent='Işık yok olarak kaydedildi';buzz();thanks();});
     bb.append(yes,no);li.append(tx,bb);ul.appendChild(li);
   }
   box.appendChild(ul);
@@ -2436,7 +2454,7 @@ function animTarget(nav,pr,lat,lon,heading,speed){
   const now=performance.now(),an=nav.an||(nav.an={}),cur=animState(nav,now),on=pr.off<=25;
   an.dur=Math.min(1500,Math.max(500,now-(an.tFix||now-1000)));an.tFix=now;an.t0=now;an.v=speed||0;
   // dururken GPS birkaç metre oynar: imleç yerinde kalsın, geri gitmesin, ancak gerçekten ilerleyince kıpırdasın
-  const still=(nav.v||0)<4&&!(speed>1.2),acc=nav.acc||10,dead=Math.max(8,Math.min(25,acc*.8));
+  const still=nav.stillGps||((nav.v||0)<4&&!(speed>1.2)),acc=nav.acc||10,dead=Math.max(8,Math.min(25,acc*.8));
   if(on){let a1=pr.along;const ca=cur&&cur.along!=null&&an.on?cur.along:null,ref=an.on&&an.a1!=null?an.a1:ca;an.a0=ca!=null?ca:a1;
     if(ref!=null){const dd=a1-ref;
       if(still){if(dd>Math.max(40,2*acc))an.pend=0;                  // büyük sıçrama: konum gerçekten değişmiş (ör. GPS arası), hemen al
@@ -2445,7 +2463,7 @@ function animTarget(nav,pr,lat,lon,heading,speed){
     if(a1<an.a0-30||a1-an.a0>150)an.a0=a1;an.a1=a1;}
   else{an.l0=cur?cur.ll:[lat,lon];an.l1=[lat,lon];if(still&&cur&&!an.on&&hav(an.l0[0],an.l0[1],lat,lon)<dead)an.l1=an.l0;if(hav(an.l0[0],an.l0[1],lat,lon)>200)an.l0=an.l1;}
   an.still=still;
-  an.on=on;an.gh=speed>1.5&&heading!=null&&!isNaN(heading)?heading:null;if(still)an.v=0;
+  an.on=on;an.gh=!still&&speed>1.5&&heading!=null&&!isNaN(heading)&&heading>=0?heading:null;if(still)an.v=0;
   if(!nav.raf)nav.raf=requestAnimationFrame(t=>animLoop(nav,t));
 }
 function animState(nav,now){
@@ -2613,7 +2631,7 @@ function startFix(){
 function endFix(){
   S.fix=false;fixLay&&fixLay.clearLayers();map&&map.doubleClickZoom.enable();$('fixHint').hidden=true;$('sigFix').textContent='Düzelt';$('sigFix').classList.remove('acc');
   $('mapFit').hidden=!S.res;$('legend').hidden=!S.res;if(S.res)draw(S.res);
-  if(S.fixDirty){S.fixDirty=false;if(S.res&&S.from&&S.to){closeMap();st('Işık düzeltmeleri kaydedildi, rota yeniden hesaplanıyor.','ok');runCalc();}else st('Işık düzeltmeleri kaydedildi.','ok');}
+  if(S.fixDirty){S.fixDirty=false;thanks();if(S.res&&S.from&&S.to){closeMap();st('Işık düzeltmeleri kaydedildi, rota yeniden hesaplanıyor.','ok');runCalc();}else st('Işık düzeltmeleri kaydedildi.','ok');}
 }
 $('sigFix').addEventListener('click',()=>{if(S.fix)endFix();else startFix();});
 function drawFix(){
@@ -2710,7 +2728,7 @@ $('navBan').addEventListener('click',()=>{
   const A0=ll(G,r.nodes[0]),B0=ll(G,r.nodes[r.nodes.length-1]),same=(p,q)=>hav(p[0],p[1],q[0],q[1])<25;
   for(let i=ROADFIX.length-1;i>=0;i--){const f=ROADFIX[i];if(f.w===r.wid&&((same(f.a,A0)&&same(f.b,B0))||(same(f.a,B0)&&same(f.b,A0))))ROADFIX.splice(i,1);}
   ROADFIX.push({w:r.wid,a:[+A0[0].toFixed(6),+A0[1].toFixed(6)],b:[+B0[0].toFixed(6),+B0[1].toFixed(6)],m});
-  store.set('roadfix',ROADFIX);setRoadFix(ROADFIX);applyRoadFixes(G);
+  store.set('roadfix',ROADFIX);setRoadFix(ROADFIX);applyRoadFixes(G);thanks();
   const p=nav.pos;if(p)reroute(p[0],p[1]);else say((r.name?r.name+', ':'')+'girilmez olarak kaydedildi');
 });
 
