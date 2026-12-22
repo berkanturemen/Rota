@@ -41,12 +41,19 @@ Ara Sokak bu ikisini merkeze koyar. Ama romantik değildir: Ara sokak rotası, a
 ### TomTom yön kontrolü
 OpenStreetMap'te bir sokak yanlışlıkla çift yön girilmiş olabilir. Bu yüzden ara sokak rotası, kendi haritasını kullanan TomTom'a gönderilir ve TomTom'dan aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa o sokak çıkarılır ve rota yeniden hesaplanır. Sorunlu parça, rota ikiye bölünerek daraltılır.
 
+### Rota karakterleri
+- **Tek seferde dört karakter:** Hızlı, Dengeli, Ara sokak ve Konforlu birlikte hesaplanır; her düğmede süresi yazar, dokununca anında geçilir.
+- **Hızlı karakter:** Ana caddeden gider; bir sokak arası gerçekten zaman kazandırıyorsa kestirme olarak kullanır.
+
 ### Navigasyon
 - **Açılış ekranı:** Bordo zeminde logo, yaklaşık 1 saniye; dokununca geçer.
 - **Sesli adım adım yönlendirme** (Türkçe), ekranın kapanmaması, rotadan çıkınca otomatik yeniden hesaplama.
 - **3B sürüş ekranı:** Harita gidiş yönüne döner, binalar yükselir. İstersen tek dokunuşla 2B'ye geçilir.
 - **Akıcı imleç:** GPS saniyede bir konum verir; aradaki hareket rota üzerinde saniyede 60 kare canlandırılır. Bordo ok, gidiş yönüne yumuşakça döner.
 - **Mini rota haritası:** Yön barının altındaki yarı saydam küçük haritada rotanın tamamı ve konumun görünür; dokununca büyür.
+- **Gecikmesiz imleç:** GPS'in gecikmesi hıza göre telafi edilir; hareket sensörüyle frende/gazda anında tepki, jiroskopla dönüş tam kavşakta.
+- **Sokak süreleri:** Her sokak parçasının gerçek geçiş süresi gün/saat dilimine göre öğrenilir ve rota hesabına girer.
+- **Kasis tespiti:** Sarsıntılar işaretlenir, iki ayrı günde tekrarlananlar kasis olarak kaydedilir; Konforlu karakter kaçınır.
 - **Renkli rota:** Sürerken rota haki çizilir; canlı trafikte yavaş kısımlar sarı, sıkışık kısımlar kırmızı, geçtiğin kısım gri.
 - **Hareketli kavşak görüntüsü:** Dönüşe 250 m kala sağ üstte gerçek kavşağın çizimi açılır, ok gideceğin yolu canlandırır; kavşağı geçince kapanır.
 - **Sürerken daha hızlı rota:** Trafik 3 dakikada bir tazelenir. Eşik kadar daha hızlı bir yol çıkarsa sesli sorulur ("Geç" / "Kalsın"); cevap vermezsen 12 saniye sonra mevcut rotada devam edilir.
