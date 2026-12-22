@@ -40,6 +40,8 @@ body{overflow-x:clip}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="spIn"><img src="icon-512.png" alt="" width="132" height="132" onerror="this.onerror=null;this.src=this.dataset.fb" data-fb="data:image/png;base64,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"><b>Ara Sokak</b><small>Işığa takılmadan</small></div></div>
+<script>window.__sp0=Date.now();setTimeout(function(){var s=document.getElementById('splash');if(s)s.remove();},4000);</script>
 <style>
 main{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom))}
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin:8px 4px 18px}
@@ -365,7 +367,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
 <p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
 <p>Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
-<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
+<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Rota haki çizilir; canlı trafik açıksa yavaş kısımlar sarı, sıkışık kısımlar kırmızı görünür ve trafik 3 dakikada bir tazelenir. Daha hızlı bir yol çıkarsa sesli olarak sorulur; cevap vermezsen mevcut rotada devam edersin. Dönüşe yaklaşınca sağ üstte kavşağın hareketli çizimi çıkar. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
 <p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
 <p>Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
 <p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
@@ -511,6 +513,32 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <div id="miniMap" class="minimap" hidden aria-label="Tüm rota"></div>
 <div id="accBox" class="accbox" hidden aria-hidden="true"><canvas id="accCv"></canvas><span id="ecoB" class="eco" hidden><svg viewBox="0 0 24 24"><path d="M5 19c0-8 5-13 15-14-1 10-6 15-14 15M5 19l7-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Eko</span></div>
 <style>
+#splash{position:fixed;inset:0;z-index:5000;background:radial-gradient(120% 90% at 50% 40%,#962742 0%,#7B1E34 55%,#5c1627 100%);display:grid;place-items:center;transition:opacity .4s ease,transform .45s ease}
+#splash .spIn{display:flex;flex-direction:column;align-items:center;gap:10px;color:#fff;animation:spPop .7s cubic-bezier(.2,.8,.2,1) both}
+#splash img{width:132px;height:132px;border-radius:30px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+#splash b{font-size:26px;font-weight:800;letter-spacing:.3px;margin-top:8px}
+#splash small{font-size:14px;opacity:.8}
+#splash.out{opacity:0;transform:scale(1.04);pointer-events:none}
+@keyframes spPop{from{opacity:0;transform:scale(.82)}to{opacity:1;transform:none}}
+#jv{position:absolute;z-index:607;right:calc(10px + env(safe-area-inset-right));top:calc(96px + env(safe-area-inset-top));width:140px;border-radius:20px;overflow:hidden;background:var(--card);box-shadow:0 10px 28px rgba(0,0,0,.28);opacity:0;transform:translateY(-8px) scale(.96);transition:opacity .25s,transform .25s var(--ease)}
+#jv.on{opacity:1;transform:none}
+#jv canvas{display:block;width:140px;height:140px}
+#jv .jvT{display:flex;flex-direction:column;align-items:center;padding:5px 6px 8px;line-height:1.15}
+#jvD{font-size:19px;font-weight:800;color:var(--ink)}#jvL{font-size:12.5px;color:var(--mut);text-align:center}
+#offer{position:absolute;z-index:620;left:10px;right:10px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card);color:var(--ink);border-radius:22px;padding:14px 14px 16px;box-shadow:0 14px 40px rgba(0,0,0,.32);overflow:hidden;animation:fadeUp .3s var(--ease) both}
+#offer[hidden]{display:none}
+#offer .offTx{display:flex;flex-direction:column;gap:2px;margin-bottom:12px}#offer b{font-size:19px}#offer small{color:var(--mut);font-size:13.5px}
+#offer .offB{display:flex;gap:10px}#offer .offB .btn{flex:1;min-height:58px;font-size:19px}
+#offGo{background:var(--khaki)!important;color:#fff!important}
+#offer .offBar{position:absolute;left:0;bottom:0;height:4px;width:100%;background:var(--khaki);transform-origin:left}
+#offer.run .offBar{animation:offBar 12s linear forwards}
+@keyframes offBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+@media (orientation:landscape) and (max-height:560px){
+  html #jv{top:calc(8px + env(safe-area-inset-top));right:calc(8px + env(safe-area-inset-right));width:128px}
+  html #jv canvas{width:128px;height:128px}
+  html body.jvOn #navWait{right:calc(146px + env(safe-area-inset-right))}
+  html #offer{left:calc(min(44vw,380px) + 24px);right:calc(8px + env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom))}
+}
 #thx{position:fixed;z-index:3000;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 20px;border-radius:18px;background:#5E6136;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:calc(100vw - 32px)}
 #thx b{font-size:16px}#thx span{font-size:13px;opacity:.92}
 #thx.on{transform:translate(-50%,0);opacity:1}
@@ -524,6 +552,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <button id="nav3dBtn" class="rp" hidden aria-label="2B / 3B görünüm">2B</button>
 <button id="recenter" class="rp" hidden aria-label="Konumuma dön"><svg viewBox="0 0 24 24"><path d="M12 2.5 20 21l-8-4.2L4 21z" fill="currentColor" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg><span>Ortala</span></button>
 <div id="map3d" hidden></div>
+<div id="jv" hidden aria-live="polite"><canvas id="jvC" width="140" height="140"></canvas><div class="jvT"><b id="jvD"></b><span id="jvL"></span></div></div>
+<div id="offer" hidden role="alertdialog" aria-labelledby="offT"><div class="offTx"><b id="offT"></b><small id="offS"></small></div><div class="offB"><button id="offNo" class="btn secondary rp">Kalsın</button><button id="offGo" class="btn primary rp">Geç</button></div><i class="offBar"></i></div>
 <button id="navWait" class="rp" hidden aria-label="Işıkta bekliyorum"><i><b></b><b></b><b></b></i><span>Işıkta</span></button>
 <button id="navBan" class="rp" hidden aria-label="Sıradaki sokağa girilmiyor"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#D23B32"/><rect x="7" y="13.5" width="18" height="5" rx="1.2" fill="#fff"/></svg>Girilmez</button>
 <div id="spd" hidden aria-live="off"><div class="ring wait" id="spdR"><b id="spdV">—</b><small id="spdU">GPS bekleniyor</small></div><div id="lim" hidden title="Hız sınırı OpenStreetMap verisinden; levhayı esas al"><span id="limV"></span><small>harita</small></div></div>
@@ -1661,6 +1691,8 @@ function decide(R){
 }
 function draw(R){
   if(!map)return;lay.clearLayers();
+  if(S.nav){for(const n of S.nav.A.stats.sigs)L.circleMarker([R.G.lat[n],R.G.lon[n]],{radius:6,weight:2,color:'#fff',fillColor:css('--sig'),fillOpacity:1,interactive:false}).addTo(lay);navPaint(S.nav);syncMarkers();return;}
+  if(navLay)navLay.clearLayers();
   const src=R.srcs[0];$('lgT').hidden=!src;if(src)$('lgTn').textContent='Sıkışık ('+src.name+')';
   if(src){
     const red=[],org=[];for(const s of src.segs){if(s.closed||s.lv<.4)red.push([s.a,s.b]);else if(s.lv<.75)org.push([s.a,s.b]);}
@@ -1889,7 +1921,7 @@ async function startNav(){
   if(!S.res)return;
   if(!navigator.geolocation){st('Bu tarayıcı konum vermiyor.',1);return;}
   if(S.nav)endNav(true);
-  const sel=S.res[S.sel];S.nav={res0:S.res,A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1],lastFix:0,v:null};recInit(S.nav,S.res);
+  const sel=S.res[S.sel];S.nav={res0:S.res,refT:S.res.t0||Date.now(),srcs:S.res.srcs,A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1],lastFix:0,v:null};recInit(S.nav,S.res);
   // önerilen rota mı seçildi: profil uygunluğu için sadece kayıt, ayarlara dokunulmaz
   if(S.res.verdict&&!S.res.same){LD2.picks.push(S.sel===S.res.verdict.rec?1:0);if(LD2.picks.length>12)LD2.picks.shift();saveLearn();}
   say('Rota başladı');
@@ -1912,6 +1944,7 @@ function endNav(silent){
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
   if(nav.raf)cancelAnimationFrame(nav.raf);nav.raf=null;
+  clearTimeout(nav.offTo);$('offer').hidden=true;$('jv').hidden=true;$('jv').classList.remove('on');document.body.classList.remove('jvOn');if(navLay)navLay.clearLayers();
   if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;$('recenter').hidden=true;map.options.zoomSnap=1;closeMap();
   if(trip&&silent!==true)setTimeout(()=>showReport(trip,true),350);
 }
@@ -1979,6 +2012,8 @@ function navTick(){placeMini();
   if(Date.now()-nav.lastFix>6000){spdShow(null);$('spdR').classList.remove('over');}
   if(Date.now()-(nav.wxT||0)>15*60e3)wxUpdate(nav);
   if(nav.lastAlong!=null)etaShow(nav,nav.lastAlong);
+  navPaint(nav);placeJv();
+  if(Date.now()-(nav.refT||0)>REFRESH)navRefresh(nav);
 }
 async function onPos(p){
   const nav=S.nav;if(!nav)return;
@@ -1996,7 +2031,7 @@ async function onPos(p){
   $('navDist').textContent=d>=1000?km(d):Math.round(d/10)*10+' m';
   $('navTxt').textContent=stepText(s);
   $('navArrow').style.transform=`rotate(${ROT[s.t]?(s.dir==='L'?-1:1)*ROT[s.t]:0}deg)`;
-  etaShow(nav,pr.along);
+  etaShow(nav,pr.along);jvUpdate(nav,pr.along);
   const vk=v||0,band=d<=45?2:d<=180?1:(d<=450&&vk>45)?0:-1;
   if(band>=0&&!nav.said.has(si+'_'+band)){
     nav.said.add(si+'_'+band);
@@ -2006,11 +2041,11 @@ async function onPos(p){
     else say(`${Math.round(d/50)*50} metre sonra ${stepText(s,1).replace(/^./,c=>c.toLocaleLowerCase('tr'))}`);
   }
 }
-async function reroute(lat,lon){
-  const nav=S.nav;nav.busy=true;say('Rota yeniden hesaplanıyor');$('navTxt').textContent='Rota yeniden hesaplanıyor…';
+async function reroute(lat,lon,msg){
+  const nav=S.nav;nav.busy=true;say(msg||'Rota yeniden hesaplanıyor');if(nav.offer){clearTimeout(nav.offTo);nav.offer=null;nav.alt=null;$('offer').hidden=true;}$('navTxt').textContent='Rota yeniden hesaplanıyor…';
   const along=nav.lastAlong||0,rest=nav.A.steps.filter(s=>s.t==='via'&&s.at>along+30).map(s=>({lat:s.lat,lon:s.lon}));
   recFlush(nav);
-  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);if(S.nav!==nav)return;S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];nav.lastAlong=0;recInit(nav,R);if(nav.on3d)route3d(nav);if(nav.an){const ll=nav.dispLL||nav.pos;nav.an.on=false;if(ll){nav.an.l0=ll;nav.an.l1=ll;}else nav.an.t0=null;}miniRoute(nav);etaShow(nav,0);}
+  try{const R=await compute([{lat,lon,label:'Konumum'},...rest,S.to],true);if(S.nav!==nav)return;S.res=R;show(R,true);draw(R);const sel=R[S.sel];nav.A=sel;nav.i=0;nav.first=false;nav.said=new Set();nav.offN=0;nav.total=sel.cum[sel.cum.length-1];nav.lastAlong=0;recInit(nav,R);nav.srcs=R.srcs;nav.lv=null;nav.refT=Date.now();if(nav.jv)jvHide(nav);navPaint(nav);if(nav.on3d)route3d(nav);if(nav.an){const ll=nav.dispLL||nav.pos;nav.an.on=false;if(ll){nav.an.l0=ll;nav.an.l1=ll;}else nav.an.t0=null;}miniRoute(nav);etaShow(nav,0);}
   catch(e){$('navTxt').textContent='Yeniden hesaplanamadı';}
   nav.busy=false;
 }
@@ -2446,6 +2481,153 @@ function rqMap(li,s,t,pin){
   const cap=document.createElement('small');cap.textContent=`${s.name} · burada ${dkSn(s.dur)} durdun`;box.appendChild(cap);
   setTimeout(()=>{if(rqM)rqM.invalidateSize();box.scrollIntoView({behavior:'smooth',block:'nearest'});},60);
 }
+// ---------- sürüş: rota renkleri (haki; canlı trafikte sarı/kırmızı; geçilen kısım gri) ----------
+let navLay=null;
+const TCOL={k:()=>css('--khaki'),y:()=>'#EDB61E',r:()=>'#D23B32',d:()=>'#A3A39A'};
+function trCombine(src,E){const TR=new Float32Array(E);for(let e=0;e<E;e++){let s=0,n=0,cl=false;for(const x of src){const v=x.TR[e];if(v<0)cl=true;else if(v>0){s+=v;n++;}}TR[e]=cl?-1:n?s/n:0;}return TR;}
+function trLevels(nav){
+  const src=nav.srcs||(S.res&&S.res.srcs)||[],P=nav.A.path,o=new Uint8Array(P.length);
+  if(!src.length)return o;
+  for(let k=0;k<P.length;k++){const e=P[k];let s=0,n=0,cl=false;for(const x of src){const v=x.TR[e];if(v<0)cl=true;else if(v>0){s+=v;n++;}}
+    const a=n?s/n:1;o[k]=cl||a<.4?2:a<.75?1:0;}
+  return o;
+}
+function navRuns(nav,withDone){
+  const A=nav.A,P=A.pts;if(!nav.lv||nav.lv.length!==A.path.length)nav.lv=trLevels(nav);
+  let k0=-1,cut=null;
+  if(withDone&&nav.lastAlong!=null){k0=0;while(k0<A.path.length-1&&A.cum[k0+1]<nav.lastAlong)k0++;cut=nav.dispLL||null;}
+  const runs=[];let cur=null;
+  const seg=(c,a,b)=>{if(cur&&cur.c===c)cur.p.push(b);else{cur={c,p:[a,b]};runs.push(cur);}};
+  for(let k=0;k<A.path.length;k++){
+    const c='kyr'[nav.lv[k]];
+    if(k<k0)seg('d',P[k],P[k+1]);
+    else if(k===k0&&cut){seg('d',P[k],cut);seg(c,cut,P[k+1]);}
+    else seg(c,P[k],P[k+1]);
+  }
+  return runs;
+}
+function navPaint(nav){
+  nav=nav||S.nav;if(!nav||!nav.A)return;
+  const runs=navRuns(nav,true);
+  if(map){if(!navLay)navLay=L.layerGroup().addTo(map);navLay.clearLayers();
+    if(!nav.on3d){
+      L.polyline(nav.A.pts,{color:'#fff',weight:11,opacity:.92,interactive:false}).addTo(navLay);
+      for(const x of runs)L.polyline(x.p,{color:TCOL[x.c](),weight:6.5,opacity:x.c==='d'?.8:1,interactive:false,lineCap:'round',lineJoin:'round'}).addTo(navLay);
+      if(nav.alt){L.polyline(nav.alt.pts,{color:'#fff',weight:8,opacity:.85,interactive:false}).addTo(navLay);L.polyline(nav.alt.pts,{color:css('--khakiMid'),weight:5,opacity:1,dashArray:'2 10',lineCap:'round',interactive:false}).addTo(navLay);}
+    }}
+  let rt3=null;try{rt3=nav.on3d&&ml&&ml.style?ml.getSource('rt'):null;}catch(e){}   // stil yeniden yüklenirken kaynak yok
+  if(rt3){
+    rt3.setData({type:'FeatureCollection',features:runs.map(x=>({type:'Feature',properties:{c:x.c},geometry:{type:'LineString',coordinates:x.p.map(p=>[p[1],p[0]])}}))});
+    if(ml.getSource('alt'))ml.getSource('alt').setData(nav.alt?{type:'Feature',properties:{},geometry:{type:'LineString',coordinates:nav.alt.pts.map(p=>[p[1],p[0]])}}:{type:'FeatureCollection',features:[]});
+  }
+}
+// ---------- sürüş: 3 dakikada bir trafik tazeleme ve daha hızlı rota önerisi ----------
+const REFRESH=180000;
+async function navRefresh(nav){
+  if(nav.refBusy||nav.busy||!S.live||!S.res)return;
+  const ks=['tomtom','mapbox'].map(p=>[p,store.get(PROV[p].key,'')]).filter(x=>x[1]);nav.refT=Date.now();if(!ks.length)return;
+  nav.refBusy=true;
+  try{
+    const G=S.res.G,A=nav.A,al=nav.lastAlong||0;let k=0;while(k<A.path.length-1&&A.cum[k+1]<al)k++;
+    const tb=tripBox(boxOf(A.pts.slice(k).map(p=>({lat:p[0],lon:p[1]})))),srcs=[];
+    await Promise.all(ks.map(async([pid,key])=>{try{const x=await fetchTraffic(pid,tb,key);srcs.push({pid,name:PROV[pid].name,TR:applyTraffic(G,x.segs,tb),segs:x.segs,t:x.t});}catch(e){}}));
+    if(S.nav!==nav||nav.A!==A||!srcs.length)return;
+    nav.srcs=srcs;nav.lv=null;navPaint(nav);miniRoute(nav);
+    altCheck(nav,srcs);
+  }finally{nav.refBusy=false;}
+}
+// Bulunduğun yerden varışa yeniden hesap; mevcut rotadan en az eşik kadar hızlıysa sor
+function altCheck(nav,srcs){
+  const R=S.res,G=R.G,A=nav.A,al=nav.lastAlong||0;
+  if(nav.offer||nav.busy)return;
+  let k=0;while(k<A.path.length-1&&A.cum[k+1]<al)k++;
+  if(A.vIdx&&A.vIdx.some(i=>i>k+1))return;                 // önünde ara durak varsa önerme
+  if(A.path.length-k<4)return;
+  const nx=A.steps.find(s=>s.t!=='start'&&s.at>al+3);
+  if(nx&&nx.t!=='arrive'&&nx.at-al<150){nav.refT=Date.now()-REFRESH+30000;return;}   // dönüşe çok yakın: 30 sn sonra yeniden dene
+  const TR=trCombine(srcs,G.E),peak=isPeak(),e0=A.path[k],v=G.et[e0],tb=new Set();
+  for(let j=G.off[v];j<G.off[v+1];j++){const x=G.adj[j];if(G.et[x]===G.ef[e0])tb.add(x);}   // geri dönüş yok
+  const P0=S.sel==='A'?{...params(peak),traffic:TR,sigF:sigFactors(G,peak)}:{...stdParams(peak),traffic:TR};
+  const np=route(G,v,G.et[A.path[A.path.length-1]],{...P0,tblock:tb});if(!np||!np.length)return;
+  const cur=A.path.slice(k+1),cs=new Set(cur);let sh=0,tot=0;for(const e of np){tot+=G.el[e];if(cs.has(e))sh+=G.el[e];}
+  if(!tot||sh/tot>.85)return;                               // aslında aynı yol
+  const gain=stats(G,cur,peak,TR).T-stats(G,np,peak,TR).T;
+  nav.lastGain=gain;
+  if(gain<S.thr*60)return;
+  if(nav.declined!=null&&gain<nav.declined+120)return;       // "Kalsın" dediğin öneriyi belirgin fark olmadan tekrar sorma
+  offerShow(nav,{path:np,pts:coords(G,np),gain});
+}
+function offerShow(nav,o){
+  nav.offer=o;nav.alt=o;navPaint(nav);
+  const m=Math.max(1,Math.round(o.gain/60));
+  $('offT').textContent=`${m} dk daha hızlı rota var`;$('offS').textContent='Trafik değişti. Yeni rota haritada kesikli çizgiyle.';
+  const b=$('offer');b.hidden=false;b.classList.remove('run');void b.offsetWidth;b.classList.add('run');
+  say(`${m} dakika daha hızlı bir rota var`);
+  clearTimeout(nav.offTo);nav.offTo=setTimeout(()=>offerEnd(nav,false),12000);
+}
+function offerEnd(nav,accept){
+  if(!nav||!nav.offer)return;const o=nav.offer;nav.offer=null;nav.alt=null;clearTimeout(nav.offTo);$('offer').hidden=true;
+  if(!accept){nav.declined=o.gain;navPaint(nav);return;}
+  nav.declined=null;const p=nav.pos;if(p)reroute(p[0],p[1],'Yeni rotaya geçiliyor');
+}
+$('offGo').addEventListener('click',()=>{buzz();offerEnd(S.nav,true);});
+$('offNo').addEventListener('click',()=>{buzz();offerEnd(S.nav,false);});
+// ---------- sürüş: dönüşe yaklaşırken hareketli kavşak görüntüsü ----------
+const JVT=new Set(['turn','sharp','slight','ring']);
+function jvLabel(s){if(s.t==='ring')return `Döner kavşak · ${s.n}. çıkış`;return (s.t==='slight'?'Hafif ':s.t==='sharp'?'Keskin ':'')+(s.dir==='L'?'sola':'sağa');}
+function jvUpdate(nav,al){
+  const A=nav.A;
+  let s=A.steps.find(x=>JVT.has(x.t)&&x.at>al-20&&x.at-al<=250);
+  const nx=A.steps.find(x=>JVT.has(x.t)&&x.at>al+3);
+  if(s&&s.at<=al+3&&nx&&nx!==s&&nx.at-al<=250)s=nx;          // art arda dönüş: sonrakine geç
+  if(!s){if(nav.jv)jvHide(nav);return;}
+  if(!nav.jv||nav.jv.s!==s)jvShow(nav,s);
+  const d=s.at-al;$('jvD').textContent=d<=8?'Şimdi':(Math.round(d/10)*10)+' m';
+}
+function jvHide(nav){nav.jv=null;$('jv').classList.remove('on');document.body.classList.remove('jvOn');setTimeout(()=>{if(!S.nav||!S.nav.jv)$('jv').hidden=true;},300);}
+function jvShow(nav,s){
+  const G=S.res.G,A=nav.A,cv=$('jvC'),dpr=Math.min(3,devicePixelRatio||1),W=140,Hh=140;
+  let i=1;while(i<A.cum.length-1&&A.cum[i]<s.at-.01)i++;
+  const v=G.et[A.path[i-1]],la0=G.lat[v],lo0=G.lon[v],kx=Math.cos(la0*Math.PI/180)*111320,ky=110540;
+  const xy=(la,lo)=>[(lo-lo0)*kx,(la-la0)*ky];
+  const pa=pointAt(A,Math.max(0,s.at-25)),[ax,ay]=xy(pa[0],pa[1]);
+  const th=Math.atan2(-ax,-ay),c=Math.cos(th),sn=Math.sin(th),SC=W/2/62,cx=W/2,cy=Hh*.54;
+  const tr=([x,y])=>{const X=x*c-y*sn,Y=x*sn+y*c;return [cx+X*SC,cy-Y*SC];};
+  // statik katman: zemin, yollar, rota
+  const bg=document.createElement('canvas');bg.width=W*dpr;bg.height=Hh*dpr;const g=bg.getContext('2d');g.scale(dpr,dpr);
+  const dark=matchMedia('(prefers-color-scheme: dark)').matches;
+  g.fillStyle=dark?'#24201F':'#F1EFE8';g.fillRect(0,0,W,Hh);
+  const RR=95,segs=[];
+  for(let e=0;e<G.E;e++){const a=G.ef[e],b=G.et[e];const p=xy(G.lat[a],G.lon[a]),q=xy(G.lat[b],G.lon[b]);
+    if(Math.hypot(p[0],p[1])>RR&&Math.hypot(q[0],q[1])>RR)continue;if(Math.abs(p[0])>400||Math.abs(p[1])>400)continue;segs.push([tr(p),tr(q)]);}
+  g.lineCap='round';g.lineJoin='round';
+  const stroke=(w,col)=>{g.strokeStyle=col;g.lineWidth=w;g.beginPath();for(const [p,q] of segs){g.moveTo(p[0],p[1]);g.lineTo(q[0],q[1]);}g.stroke();};
+  stroke(15,dark?'#121010':'#FFFFFF');stroke(10,dark?'#57534F':'#C9C6BB');
+  const rp=[];for(let d=s.at-55;d<=s.at+50;d+=4)rp.push(tr(xy(...pointAt(A,Math.max(0,Math.min(A.cum[A.cum.length-1],d))))));
+  const kh=css('--khaki');
+  g.strokeStyle='#fff';g.lineWidth=12;g.beginPath();rp.forEach((p,j)=>j?g.lineTo(p[0],p[1]):g.moveTo(p[0],p[1]));g.stroke();
+  g.strokeStyle=kh;g.lineWidth=8;g.stroke();
+  let len=0;const cl=[0];for(let j=1;j<rp.length;j++){len+=Math.hypot(rp[j][0]-rp[j-1][0],rp[j][1]-rp[j-1][1]);cl.push(len);}
+  cv.width=W*dpr;cv.height=Hh*dpr;
+  nav.jv={s,bg,rp,cl,len,dpr,t0:performance.now()};
+  $('jvL').textContent=jvLabel(s);
+  $('jv').hidden=false;placeJv();requestAnimationFrame(()=>$('jv').classList.add('on'));document.body.classList.add('jvOn');
+  jvFrame(nav,performance.now());
+}
+function jvFrame(nav,t){
+  const J=nav.jv;if(!J)return;const cv=$('jvC'),g=cv.getContext('2d');
+  g.setTransform(1,0,0,1,0,0);g.drawImage(J.bg,0,0);g.scale(J.dpr,J.dpr);
+  const per=1900,u=((t-J.t0)%per)/per,e=u<.8?u/.8:1,ee=e<.5?2*e*e:1-Math.pow(-2*e+2,2)/2,d=ee*J.len;
+  let j=1;while(j<J.cl.length-1&&J.cl[j]<d)j++;
+  const a=J.rp[j-1],b=J.rp[j],f=J.cl[j]>J.cl[j-1]?(d-J.cl[j-1])/(J.cl[j]-J.cl[j-1]):0,x=a[0]+(b[0]-a[0])*f,y=a[1]+(b[1]-a[1])*f,ang=Math.atan2(b[1]-a[1],b[0]-a[0]);
+  // iz: geçilen kısım açık renkte
+  g.lineCap='round';g.lineJoin='round';g.strokeStyle='rgba(255,255,255,.75)';g.lineWidth=4;g.beginPath();g.moveTo(J.rp[0][0],J.rp[0][1]);for(let q=1;q<j;q++)g.lineTo(J.rp[q][0],J.rp[q][1]);g.lineTo(x,y);g.stroke();
+  g.globalAlpha=u<.8?1:Math.max(0,1-(u-.8)/.2);
+  g.save();g.translate(x,y);g.rotate(ang);g.beginPath();g.moveTo(11,0);g.lineTo(-8,-8.5);g.lineTo(-3.5,0);g.lineTo(-8,8.5);g.closePath();
+  g.fillStyle=css('--bord');g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fill();g.restore();g.globalAlpha=1;
+}
+if(location.protocol==='file:')window.__NT={altCheck,navRefresh,trCombine,offerShow,navPaint,ml:()=>ml};   // sadece yerel test için
+function placeJv(){const j=$('jv');if(!j||j.hidden)return;if(isLand()){j.style.top='';return;}const t=$('navTop').getBoundingClientRect();j.style.top=Math.round(t.bottom+8)+'px';}
 // ---------- sürüş ekranı: akıcı imleç, mini rota haritası, hava, hızlanma çizgisi ----------
 const ARW='<svg viewBox="0 0 40 40"><path d="M20 3 35 35 20 27.5 5 35z" fill="#7B1E34" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';
 function meIcon(){return L.divIcon({className:'me2d',html:'<div class="me2d-in">'+ARW+'</div>',iconSize:[40,40],iconAnchor:[20,20]});}
@@ -2482,6 +2664,7 @@ function follow2dNow(lat,lon){const z=navZoom(S.nav,false),p=navPad(),c=map.proj
 function animLoop(nav,t){
   if(S.nav!==nav){nav.raf=null;return;}
   nav.raf=requestAnimationFrame(tt=>animLoop(nav,tt));
+  if(nav.jv)jvFrame(nav,t);
   const st=animState(nav,t);if(!st)return;
   let hdT=st.along!=null?routeBrg(nav.A,st.along):nav.an.gh;
   if(hdT==null||isNaN(hdT))hdT=nav.hdD==null?0:nav.hdD;
@@ -2538,7 +2721,7 @@ function miniInit(nav){
 function miniRoute(nav){
   if(!mini)return;miniLay.clearLayers();const P=nav.A.pts;
   L.polyline(P,{color:'#fff',weight:6,opacity:.9,interactive:false}).addTo(miniLay);
-  L.polyline(P,{color:css('--bord'),weight:3.5,interactive:false}).addTo(miniLay);
+  for(const x of navRuns(nav,false))L.polyline(x.p,{color:TCOL[x.c](),weight:3.5,interactive:false}).addTo(miniLay);
   L.circleMarker(P[P.length-1],{radius:5,weight:2,color:'#fff',fillColor:css('--bord'),fillOpacity:1,interactive:false}).addTo(miniLay);
   miniMe=L.circleMarker(nav.pos||P[0],{radius:5.5,weight:2.5,color:'#fff',fillColor:'#5E6136',fillOpacity:1,interactive:false}).addTo(miniLay);
   miniFit();
@@ -2755,7 +2938,10 @@ async function ensure3d(){
   const empty={type:'FeatureCollection',features:[]};
   m.addSource('rt',{type:'geojson',data:empty});m.addSource('sg',{type:'geojson',data:empty});
   m.addLayer({id:'rt-c',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-width':['interpolate',['linear'],['zoom'],14,6,18,18]}});
-  m.addLayer({id:'rt-l',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':css('--bord'),'line-width':['interpolate',['linear'],['zoom'],14,4,18,12]}});
+  m.addLayer({id:'rt-l',type:'line',source:'rt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':['match',['get','c'],'y','#EDB61E','r','#D23B32','d','#A3A39A',css('--khaki')],'line-opacity':['match',['get','c'],'d',.8,1],'line-width':['interpolate',['linear'],['zoom'],14,4,18,12]}});
+  m.addSource('alt',{type:'geojson',data:empty});
+  m.addLayer({id:'alt-c',type:'line',source:'alt',layout:{'line-join':'round','line-cap':'round'},paint:{'line-color':'#fff','line-opacity':.85,'line-width':['interpolate',['linear'],['zoom'],14,5,18,14]}});
+  m.addLayer({id:'alt-l',type:'line',source:'alt',layout:{'line-cap':'round'},paint:{'line-color':css('--khakiMid'),'line-dasharray':[.4,2.2],'line-width':['interpolate',['linear'],['zoom'],14,3.5,18,10]}});
   m.addLayer({id:'sg',type:'circle',source:'sg',paint:{'circle-radius':7,'circle-color':css('--sig'),'circle-stroke-color':'#fff','circle-stroke-width':2,'circle-pitch-alignment':'map'}});
   const el=document.createElement('div');el.className='me3d';
   el.innerHTML=ARW;
@@ -2764,8 +2950,8 @@ async function ensure3d(){
 }
 function route3d(nav){
   if(!ml)return;const A=nav.A,G=S.res.G;
-  ml.getSource('rt').setData({type:'Feature',properties:{},geometry:{type:'LineString',coordinates:A.pts.map(p=>[p[1],p[0]])}});
-  ml.getSource('sg').setData({type:'FeatureCollection',features:A.stats.sigs.map(n=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[G.lon[n],G.lat[n]]}}))});
+  navPaint(nav);
+  try{ml.getSource('sg').setData({type:'FeatureCollection',features:A.stats.sigs.map(n=>({type:'Feature',properties:{},geometry:{type:'Point',coordinates:[G.lon[n],G.lat[n]]}}))});}catch(e){}
 }
 // Ekranda boş kalan alan: dikeyde üst-alt barların arası, yatayda sağ taraf
 const isLand=()=>innerWidth>innerHeight&&innerHeight<=560;
@@ -2796,6 +2982,10 @@ async function apply3d(){
 }
 addEventListener('resize',()=>{const nav=S.nav;if(!nav||!nav.pos)return;if(map)map.invalidateSize();if(nav.on3d&&ml){ml.resize();cam3d(nav,nav.pos[0],nav.pos[1],null,0);}else if(map)follow2d(nav.pos[0],nav.pos[1]);});
 $('nav3dBtn').addEventListener('click',()=>{if(S.nav){S.nav.free=false;$('recenter').hidden=true;}S.view3d=!S.view3d;store.set('view3d',S.view3d);buzz();apply3d();});
+// açılış perdesi: ~1 sn (kestirme linkiyle açıldıysa ~0,4 sn); dokununca hemen geçer
+{const sp=$('splash');if(sp){let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),450);};
+  const minT=/[?&]g=/.test(location.href)?400:1000,el=Date.now()-(window.__sp0||Date.now());
+  sp.addEventListener('pointerdown',hide);setTimeout(hide,Math.max(0,minT-el));}}
 }
 </script>
 </body>
