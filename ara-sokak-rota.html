@@ -358,6 +358,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <details class="card list" id="senBox"><summary>Hareket sensörleri</summary>
 <p class="sm">Telefon araçta tutucuda sabit dururken ivmeölçer, jiroskop ve pusula kullanılır: imleç hızlıyken geride kalmaz ve dönüşü kavşakta anında gösterir, kasis ve çukurlar işaretlenir, dururken ok doğru yönü gösterir. Telefonun araca göre nasıl durduğu ilk birkaç dakikada kendiliğinden öğrenilir; tutucudan alınınca fark edilir ve yeniden öğrenilir. Veriler sadece bu telefonda tutulur.</p>
 <div class="srow"><span>Durum</span><output id="senV">Kapalı</output></div>
+<div class="srow"><label for="stripOn">Sürüşte alttaki durum şeridi<small>GPS, sensör ve trafik verisinin gelip gelmediğini gösterir</small></label><input id="stripOn" type="checkbox" class="switch" role="switch"></div>
 <button id="senBtn" class="btn secondary rp">Hareket sensörüne izin ver</button>
 </details>
 <details class="card list" id="learnBox"><summary>Sürüşlerinden öğrenilenler</summary>
@@ -377,7 +378,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
 <p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
 <p>Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
-<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. İmleç, GPS'in yaklaşık 0,6 saniyelik gecikmesini hıza göre telafi eder; hareket sensörüne izin verdiysen frende ve gazda ivmeölçerle anında yavaşlar ya da hızlanır, dönüşü jiroskopla kavşakta görür. Rota haki çizilir; canlı trafik açıksa yavaş kısımlar sarı, sıkışık kısımlar kırmızı görünür ve trafik 3 dakikada bir tazelenir. Daha hızlı bir yol çıkarsa sesli olarak sorulur; cevap vermezsen mevcut rotada devam edersin. Dönüşe yaklaşınca sağ üstte kavşağın hareketli çizimi çıkar. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
+<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Alttaki ince şerit GPS, sensör ve trafik verisinin gelip gelmediğini gösterir (yeşil geliyor, sarı gecikiyor ya da öğreniliyor, kırmızı gelmiyor, gri kapalı); dokununca ayrıntısı açılır. İmleç, GPS'in yaklaşık 0,6 saniyelik gecikmesini hıza göre telafi eder; hareket sensörüne izin verdiysen frende ve gazda ivmeölçerle anında yavaşlar ya da hızlanır, dönüşü jiroskopla kavşakta görür. Rota haki çizilir; canlı trafik açıksa yavaş kısımlar sarı, sıkışık kısımlar kırmızı görünür ve trafik 3 dakikada bir tazelenir. Daha hızlı bir yol çıkarsa sesli olarak sorulur; cevap vermezsen mevcut rotada devam edersin. Dönüşe yaklaşınca sağ üstte kavşağın hareketli çizimi çıkar. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
 <p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
 <p>Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
 <p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
@@ -551,6 +552,19 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 }
 .bmp{width:18px;height:18px;border-radius:50%;background:#E8A33A;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);display:grid;place-items:center}
 .bmp svg{width:12px;height:12px}
+#navStrip{position:absolute;z-index:630;left:0;right:0;bottom:0;height:calc(22px + env(safe-area-inset-bottom));padding:0 calc(10px + env(safe-area-inset-right)) env(safe-area-inset-bottom) calc(10px + env(safe-area-inset-left));background:rgba(24,20,20,.62);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:11.5px;font-weight:600;display:flex;align-items:center;white-space:nowrap;overflow:hidden}
+#navStrip[hidden]{display:none}
+#navStrip.warn{background:rgba(214,120,30,.92)}
+#stripTx{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis}
+#stripTx i{width:7px;height:7px;border-radius:50%;flex:none;background:#9a9a9a}
+#stripTx i.ok{background:#7DCB6A}#stripTx i.mid{background:#F2C230}#stripTx i.bad{background:#FF5A4E}
+#stripTx .gp{width:12px;flex:none;display:inline-block}
+@media (max-width:460px){#stripTx .wide{display:none}}
+#stripD{position:absolute;z-index:631;left:10px;right:10px;bottom:calc(30px + env(safe-area-inset-bottom));max-width:520px;background:var(--card);color:var(--ink);border-radius:18px;padding:12px 14px;box-shadow:0 12px 34px rgba(0,0,0,.3);font-size:13.5px;line-height:1.35;max-height:60vh;overflow:auto}
+#stripD[hidden]{display:none}#stripD p{margin:6px 0 0}#stripD b{font-size:15px}
+body.stripOn #navBot,body.stripOn #spd,body.stripOn #nav3dBtn,body.stripOn #recenter,body.stripOn #navBan,body.stripOn #offer,body.stripOn #accBox,body.stripOn .leaflet-bottom,body.stripOn .maplibregl-ctrl-bottom-right,body.stripOn .maplibregl-ctrl-bottom-left{translate:0 -22px}
+@media not ((orientation:landscape) and (max-height:560px)){body.stripOn #navWait{translate:0 -22px}}
+#thx.bad{background:#A8452F}
 #thx{position:fixed;z-index:3000;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-140%);opacity:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:10px 20px;border-radius:18px;background:#5E6136;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.25);text-align:center;pointer-events:none;transition:transform .35s var(--ease),opacity .35s;max-width:calc(100vw - 32px)}
 #thx b{font-size:16px}#thx span{font-size:13px;opacity:.92}
 #thx.on{transform:translate(-50%,0);opacity:1}
@@ -566,6 +580,8 @@ main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
 <div id="map3d" hidden></div>
 <div id="jv" hidden aria-live="polite"><canvas id="jvC" width="140" height="140"></canvas><div class="jvT"><b id="jvD"></b><span id="jvL"></span></div></div>
 <div id="offer" hidden role="alertdialog" aria-labelledby="offT"><div class="offTx"><b id="offT"></b><small id="offS"></small></div><div class="offB"><button id="offNo" class="btn secondary rp">Kalsın</button><button id="offGo" class="btn primary rp">Geç</button></div><i class="offBar"></i></div>
+<div id="navStrip" hidden role="button" aria-label="Canlı veri durumu"><span id="stripTx"></span></div>
+<div id="stripD" hidden></div>
 <button id="navWait" class="rp" hidden aria-label="Işıkta bekliyorum"><i><b></b><b></b><b></b></i><span>Işıkta</span></button>
 <button id="navBan" class="rp" hidden aria-label="Sıradaki sokağa girilmiyor"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#D23B32"/><rect x="7" y="13.5" width="18" height="5" rx="1.2" fill="#fff"/></svg>Girilmez</button>
 <div id="spd" hidden aria-live="off"><div class="ring wait" id="spdR"><b id="spdV">—</b><small id="spdU">GPS bekleniyor</small></div><div id="lim" hidden title="Hız sınırı OpenStreetMap verisinden; levhayı esas al"><span id="limV"></span><small>harita</small></div></div>
@@ -2014,7 +2030,7 @@ async function startNav(){
   if(!S.res)return;
   if(!navigator.geolocation){st('Bu tarayıcı konum vermiyor.',1);return;}
   if(S.nav)endNav(true);
-  const sel=S.res[S.sel];S.nav={res0:S.res,refT:S.res.t0||Date.now(),srcs:S.res.srcs,A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1],lastFix:0,v:null};recInit(S.nav,S.res);
+  const sel=S.res[S.sel];S.nav={res0:S.res,refT:S.res.t0||Date.now(),srcs:S.res.srcs,dg:dgNew(),A:sel,i:0,said:new Set(),offN:0,busy:false,total:sel.cum[sel.cum.length-1],lastFix:0,v:null};recInit(S.nav,S.res);
   // önerilen rota mı seçildi: profil uygunluğu için sadece kayıt, ayarlara dokunulmaz
   if(S.res.verdict&&!S.res.same){LD2.picks.push(S.sel===S.res.verdict.rec?1:0);if(LD2.picks.length>12)LD2.picks.shift();saveLearn();}
   say('Rota başladı');
@@ -2022,6 +2038,7 @@ async function startNav(){
   try{wake=await navigator.wakeLock?.request('screen');}catch(e){}
   if(meMk)meMk.remove();meMk=L.marker(sel.pts[0],{icon:meIcon(),interactive:false,keyboard:false,zIndexOffset:1000}).addTo(map);
   hookFree();$('recenter').hidden=true;map.options.zoomSnap=0;
+  if(store.get('strip',true)){$('navStrip').hidden=false;document.body.classList.add('stripOn');$('stripD').hidden=true;clearInterval(stripT);stripT=setInterval(stripUpd,1000);stripUpd();}
   miniInit(S.nav);$('accBox').hidden=false;$('ecoB').hidden=true;$('wx').hidden=true;wxUpdate(S.nav);
   watchGPS(S.nav);
   S.nav.tick=setInterval(navTick,2000);
@@ -2037,6 +2054,7 @@ function endNav(silent){
   S.nav=null;try{wake&&wake.release();}catch(e){}wake=null;
   try{speechSynthesis.cancel();}catch(e){}
   if(nav.raf)cancelAnimationFrame(nav.raf);nav.raf=null;
+  clearInterval(stripT);$('navStrip').hidden=true;$('stripD').hidden=true;document.body.classList.remove('stripOn');
   clearTimeout(nav.offTo);$('offer').hidden=true;$('jv').hidden=true;$('jv').classList.remove('on');document.body.classList.remove('jvOn');if(navLay)navLay.clearLayers();
   if(meMk)meMk.remove();$('map3d').hidden=true;$('spd').hidden=true;$('navWait').hidden=true;$('miniMap').hidden=true;$('accBox').hidden=true;$('wx').hidden=true;$('recenter').hidden=true;map.options.zoomSnap=1;closeMap();
   if(trip&&silent!==true)setTimeout(()=>showReport(trip,true),350);
@@ -2115,7 +2133,7 @@ async function onPos(p){
   spdShow(v,acc);
   if(miniMe)miniMe.setLatLng([lat,lon]);accUpdate(nav,p,v);
   const pr=proj(nav,lat,lon,nav.first!==true);nav.first=true;nav.lastAlong=pr.along;
-  sensFix(nav,speed,p.coords.heading);
+  sensFix(nav,speed,p.coords.heading);dgFix(nav,p.coords.accuracy);
   const age=Math.max(0,Math.min(1.5,(Date.now()-t)/1000));
   // imleç için ham GPS hızı (gösterge için yumuşatılan hız geriden gelir)
   const cs=p.coords.speed,rawSp=acc<=30&&cs!=null&&!isNaN(cs)&&cs>=0&&!nav.stillGps?cs:speed;
@@ -2272,7 +2290,7 @@ function etTrack(nav,r,a0,a1,t0,t1,v,dt){
   const ti=a=>t0+(t1-t0)*(a1>a0?Math.min(1,Math.max(0,(a-a0)/(a1-a0))):1);
   for(let j=et.k;j<k1;j++){
     if(j===et.k&&et.tIn!=null){const e=A.path[j],L=G.el[e],dur=(ti(C[j+1])-et.tIn)/1000-et.stop;
-      if(L>=15&&dur>.5&&dur<600&&L/dur<45)r.ets.push([eKey(G,e),r.bk,Math.round(dur*10)/10]);}
+      if(L>=15&&dur>.5&&dur<600&&L/dur<45){r.ets.push([eKey(G,e),r.bk,Math.round(dur*10)/10]);if(nav.dg)nav.dg.etN++;}}
     et.k=j+1;et.tIn=ti(C[j+1]);et.stop=0;
   }
 }
@@ -2310,7 +2328,7 @@ function finishTrip(nav,arrived){
     dist:Math.round(tr.dist),dur:Math.round(dur),avg:dur>0?Math.round(tr.dist/dur*3.6*10)/10:0,vmax:Math.round(tr.vmax),
     sigW:tr.sigW,sigN:tr.sigN,sigPlan:A.stats.ns,mainT:Math.round(tr.mainT),minT:Math.round(tr.minT),
     clsSp,pred:Math.round(tr.predRem||0),prof:R?R.prof:S.prof,sel:S.sel,rec:R&&R.verdict?R.verdict.rec:'',
-    gain:S.sel==='A'&&R&&!R.same?Math.round(per):0,nsA:R?R.A.stats.ns:0,nsB:R?R.B.stats.ns:0,majA:R?Math.round(R.A.stats.maj*100):0,majB:R?Math.round(R.B.stats.maj*100):0,
+    diag:dgOut(nav),gain:S.sel==='A'&&R&&!R.same?Math.round(per):0,nsA:R?R.A.stats.ns:0,nsB:R?R.B.stats.ns:0,majA:R?Math.round(R.A.stats.maj*100):0,majB:R?Math.round(R.B.stats.maj*100):0,
     bucket:r.bk,peak:r.peak,rer:tr.rer,stops:(tr.stops||[]).slice(0,12),autoNew:tr.autoNew||[],
     car:cons?{name:[car.brand,car.model,car.year].filter(Boolean).join(' '),fuel:car.fuel||'',cons}:null,
     fuelL:fuel!=null?Math.round(fuel*100)/100:null,fuelCost:fuel!=null&&price?Math.round(fuel*price*10)/10:null};
@@ -2348,6 +2366,7 @@ function showReport(t,fresh){
     add('sm',t.sel==='A'?`Profil: ${pn}. Bu rota standart rotaya göre ${t.nsB-t.nsA>0?(t.nsB-t.nsA)+' ışık daha az, ':''}ana cadde payı %${t.majA} (standartta %${t.majB}) olarak planlanmıştı.`:`Standart rota sürüldü${t.rec==='A'?'; önerilen '+pn+' rotasıydı':''}.`);
     if(t.rer)add('sm',`Yol sırasında rota ${t.rer} kez yeniden hesaplandı.`);
   }
+  if(t.diag){const o=t.diag;add('sm',`Veri: GPS ${o.gpsN} konum (en uzun kesinti ${o.gapMax} sn${o.bgT?`, arka planda ${dkSn(o.bgT)}`:''}) · sensör ${o.senOn?`açık (veri gelen süre %${o.senPct})`:'kapalı'}${o.senOn?` · telefon duruşu ${o.calFw!=null&&o.calYaw!=null?'öğrenildi':'tam öğrenilemedi'}`:''} · ${o.et} sokak parçası ölçüldü.`);}
   if(!t.legacy)stopReview(box,t,fresh);
   add('sm','Süre, mesafe ve hızlar telefonun GPS ölçümlerinden; ışık beklemesi ışık önündeki duruşlardan hesaplandı. Yakıt ve kazanç tahminidir.');
   $('repDel').dataset.id=t.id;$('repDel').dataset.sure='';$('repDel').textContent='Bu kaydı sil';
@@ -2374,7 +2393,7 @@ function renderTrips(){
 }
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},1500);}
 // --- yedek: geçmiş + öğrenilenler + ayarlar (anahtarlar hariç)
-const BKEYS=['places','sigfix','roadfix','car','prof','profBase','sig','pref','thr','peak','live','view3d'];
+const BKEYS=['places','sigfix','roadfix','car','prof','profBase','sig','pref','thr','peak','live','view3d','strip','sens'];
 $('histJson').addEventListener('click',()=>{
   const extras={};for(const k of BKEYS){const v=store.get(k,undefined);if(v!==undefined)extras[k]=v;}
   download(`ara-sokak-yedek-${new Date().toISOString().slice(0,10)}.json`,JSON.stringify({app:'ara-sokak',exported:new Date().toISOString(),schema:LSCHEMA,trips:TRIPS,learn:LD2,extras},null,1),'application/json');buzz();});
@@ -2530,9 +2549,12 @@ function junctionNear(G,la,lo,R){let b=-1,bd=R;G.near(la,lo,1,j=>{if(G.deg[j]<3)
 function sigNear(G,la,lo,R){let f=false;G.near(la,lo,1,j=>{if(!f&&G.sig[j]&&hav(la,lo,G.lat[j],G.lon[j])<R)f=true;});return f;}
 // sürüş rotası üzerinde önümüzdeki ilk kavşak (yoksa yakındaki en yakın kavşak)
 function junctionAhead(nav,R){
-  const A=nav.A,G=S.res.G,C=A.cum,a=nav.lastAlong||0;
-  for(let k=edgeAt(A,a);k<A.path.length;k++){if(C[k+1]>a+R)break;const v=G.et[A.path[k]];if(C[k+1]>=a-5&&G.deg[v]>=3)return {j:v,at:C[k+1]};}
-  const p=nav.pos;if(!p)return null;const j=junctionNear(G,p[0],p[1],50);return j<0?null:{j,at:null};
+  // rota üzerinde 60 m geride ile R m ileri arasındaki en yakın kavşak (öndekiler tercih edilir; GPS birkaç metre kayabilir)
+  const A=nav.A,G=S.res.G,C=A.cum,a=nav.lastAlong||0;let best=null,bs=1e9;
+  for(let k=edgeAt(A,Math.max(0,a-60));k<A.path.length;k++){if(C[k+1]>a+R)break;const v=G.et[A.path[k]];if(G.deg[v]<3||C[k+1]<a-60)continue;
+    const dd=C[k+1]-a,sc=dd>=-5?Math.abs(dd):Math.abs(dd)*1.6;if(sc<bs){bs=sc;best={j:v,at:C[k+1]};}}
+  if(best)return best;
+  const p=nav.pos;if(!p)return null;const j=junctionNear(G,p[0],p[1],60);return j<0?null:{j,at:null};
 }
 function stopTrack(nav,t,v,lat,lon){
   const tr=nav.rec.trip;if(v==null)return;
@@ -2569,7 +2591,7 @@ function waitBtn(nav){
 }
 $('navWait').addEventListener('click',()=>{
   const nav=S.nav;if(!nav||!S.res)return;buzz();
-  const q=junctionAhead(nav,90);if(!q){say('Yakında kavşak bulunamadı');return;}
+  const q=junctionAhead(nav,90);if(!q){say('Yakında kavşak bulunamadı');thanks('Kavşak bulunamadı','Yakında bir kavşak yok; kaydedilmedi',true);return;}
   const G=S.res.G,k=sigKey(G,q.j),la=+G.lat[q.j].toFixed(6),lo=+G.lon[q.j].toFixed(6);
   LD2.lsig[k]={la,lo,src:'el',t:Date.now()};if(LD2.cand[k])LD2.cand[k].no=false;
   UF.del=UF.del.filter(([a,b])=>hav(a,b,la,lo)>=30);store.set('sigfix',UF);
@@ -2579,9 +2601,9 @@ $('navWait').addEventListener('click',()=>{
   nav.waitDone=true;$('navWait').hidden=true;say('Işık kaydedildi');thanks();
 });
 // geri bildirim kaydedilince kısa teşekkür
-function thanks(){
+function thanks(title,sub,bad){
   let el=$('thx');if(!el){el=document.createElement('div');el.id='thx';el.setAttribute('role','status');document.body.appendChild(el);}
-  el.innerHTML='<b>✓ Kaydedildi</b><span>İşbirliğiniz için teşekkür ederiz</span>';
+  el.innerHTML='';const b=document.createElement('b'),s=document.createElement('span');b.textContent=title||'✓ Kaydedildi';s.textContent=sub||'İşbirliğiniz için teşekkür ederiz';el.append(b,s);el.classList.toggle('bad',!!bad);
   el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2600);
 }
 // rapor: ışığı bilinmeyen kavşaklarda duruşlar → var / yok
@@ -2629,7 +2651,7 @@ function rqMap(li,s,t,pin){
 const SEN={on:false,state:'off',g:null,gF:null,t:0,fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,acc:0,dv:0,yaw:0,turn:0,quiet:0,hz:[0,0,0],hzN:0,yInt:0,
   cmp:null,cmpOff:null,cmpD:[],cmpOK:false,lastBump:0,unst:0};
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-function sensReset(why){Object.assign(SEN,{fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,acc:0,turn:0,cmpOff:null,cmpD:[],cmpOK:false,g:SEN.gF?SEN.gF.slice():null});SEN.state='cal';senShow(why);}
+function sensReset(why){if(S.nav&&S.nav.dg)S.nav.dg.resets++;Object.assign(SEN,{fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,acc:0,turn:0,cmpOff:null,cmpD:[],cmpOK:false,g:SEN.gF?SEN.gF.slice():null});SEN.state='cal';senShow(why);}
 async function sensAsk(fromUser){
   try{
     if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission==='function'){const r=await DeviceMotionEvent.requestPermission();if(r!=='granted'){SEN.state='denied';senShow();return false;}}
@@ -2639,13 +2661,14 @@ async function sensAsk(fromUser){
 }
 function sensStart(){if(SEN.on)return;SEN.on=true;SEN.state='cal';addEventListener('devicemotion',onMotion);addEventListener('deviceorientation',onOrient);senShow();}
 function senShow(why){const o=$('senV');if(!o)return;
-  o.textContent=SEN.state==='off'?'Kapalı':SEN.state==='denied'?'İzin verilmedi (Ayarlar › Safari › Hareket ve Yönlendirme)':SEN.state==='err'?'Bu tarayıcıda kullanılamıyor':
+  o.textContent=SEN.state==='off'?(store.get('sens',false)?'İzin verilmişti · sürüş başlayınca açılır':'Kapalı'):SEN.state==='denied'?'İzin verilmedi (Ayarlar › Safari › Hareket ve Yönlendirme)':SEN.state==='err'?'Bu tarayıcıda kullanılamıyor':
     why?why:!SEN.fw||!SEN.yS?'Açık · telefonun duruşu öğreniliyor':'Açık · hazır'+(SEN.cmpOK?' · pusula':'');
-  $('senBtn').hidden=SEN.on;}
+  $('senBtn').hidden=SEN.on;$('senBtn').textContent=store.get('sens',false)?'Şimdi aç':'Hareket sensörüne izin ver';}
 function onOrient(e){let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=360-e.alpha;if(h!=null&&!isNaN(h))SEN.cmp=h;}
 function onMotion(e){
   const a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
   const now=performance.now(),dt=SEN.t?Math.min(.1,Math.max(.001,(now-SEN.t)/1000)):.016;SEN.t=now;
+  SEN.evN=(SEN.evN||0)+1;
   const A=[a.x,a.y,a.z],u=e.acceleration,fused=u&&u.x!=null;
   // yerçekimi: iPhone'un kendi sensör birleştirmesi (acceleration) varsa ondan; yoksa yavaş alçak geçiren (hızlanırken güncelleme yavaşlar)
   const gNow=fused?[A[0]-u.x,A[1]-u.y,A[2]-u.z]:A,lp=(g,k)=>g?g.map((v,i)=>v+(gNow[i]-v)*k):gNow.slice();
@@ -2701,8 +2724,54 @@ function onGyroTurn(dir){
 function bumpSeen(nav){const [la,lo]=nav.dispLL,d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   const n0=LD2.bump.filter(isBump).length;bumpAdd(la,lo,[day],1);nav.bumpN=(nav.bumpN||0)+1;if(LD2.bump.filter(isBump).length>n0)applyBucket();}
 $('senBtn').addEventListener('click',async()=>{buzz();await sensAsk(true);});
+$('stripOn').checked=store.get('strip',true);$('stripOn').addEventListener('change',()=>{store.set('strip',$('stripOn').checked);buzz();});
 if(store.get('sens',false)&&(typeof DeviceMotionEvent==='undefined'||typeof DeviceMotionEvent.requestPermission!=='function'))sensStart();
 senShow();
+// ---------- sürüş teşhisi: telefondan gerçekten veri geldi mi (her sürüş kaydına ve yedeğe girer) ----------
+function dgNew(){return {t0:Date.now(),gpsN:0,gpsLast:0,gapMax:0,gapN:0,accS:0,accN:0,bgT:0,bgN:0,bg0:0,senOn:false,senSec:0,senEv:0,senEv0:0,senLastT:0,
+  calFw:null,calYaw:null,cmp:false,resets:0,tr:{},trLast:0,trOk:null,etN:0};}
+function dgFix(nav,acc){const g=nav.dg;if(!g)return;const t=Date.now();if(g.gpsLast){const gap=(t-g.gpsLast)/1000;if(gap>g.gapMax)g.gapMax=gap;if(gap>5)g.gapN++;}
+  g.gpsLast=t;g.gpsN++;if(acc!=null&&acc<200){g.accS+=acc;g.accN++;}}
+function dgTick(nav){const g=nav.dg;if(!g)return;const t=Date.now(),dt=g.tk?(t-g.tk)/1000:0;g.tk=t;
+  if(SEN.on)g.senOn=true;const ev=SEN.evN||0,dE=ev-g.senEv0;g.senEv0=ev;if(dE>dt*10&&dt<5){g.senSec+=dt;g.senEv+=dE;g.senLastT=t;}
+  const s0=(t-g.t0)/1000;if(SEN.fw&&g.calFw==null)g.calFw=Math.round(s0);if(SEN.yS&&g.calYaw==null)g.calYaw=Math.round(s0);if(SEN.cmpOK)g.cmp=true;}
+function dgOut(nav){const g=nav.dg;if(!g)return null;const T=Math.max(1,(Date.now()-g.t0)/1000);
+  return {gpsN:g.gpsN,gpsInt:g.gpsN>1?Math.round((T-g.bgT)/g.gpsN*10)/10:null,gapMax:Math.round(g.gapMax),gapN:g.gapN,acc:g.accN?Math.round(g.accS/g.accN):null,
+    bgT:Math.round(g.bgT),bgN:g.bgN,senOn:g.senOn,senPct:Math.round(g.senSec/T*100),senHz:g.senSec?Math.round(g.senEv/g.senSec):0,
+    calFw:g.calFw,calYaw:g.calYaw,cmp:g.cmp,resets:g.resets,tr:g.tr,et:g.etN,bump:nav.bumpN||0};}
+// uygulama arka plana geçti mi: geri dönünce ne kadar süre veri alınamadığını göster
+document.addEventListener('visibilitychange',()=>{const nav=S.nav;if(!nav||!nav.dg)return;const g=nav.dg;
+  if(document.hidden){g.bg0=Date.now();}
+  else if(g.bg0){const s=(Date.now()-g.bg0)/1000;g.bg0=0;if(s>=3){g.bgT+=s;g.bgN++;stripWarn(`${dkSn(Math.round(s))} veri alınamadı (uygulama arka plandaydı)`);}}});
+// ---------- alttaki durum şeridi ----------
+let stripT=null,stripW=0;
+function stripWarn(msg){stripW=Date.now()+6000;const s=$('navStrip');s.classList.add('warn');$('stripTx').textContent=msg;}
+function stripUpd(){
+  const nav=S.nav,s=$('navStrip');if(!nav||s.hidden)return;dgTick(nav);
+  if(stripW&&Date.now()<stripW)return;if(stripW){stripW=0;s.classList.remove('warn');}
+  const g=nav.dg,t=Date.now(),age=g.gpsLast?(t-g.gpsLast)/1000:99;
+  const gc=age<2.5?'ok':age<5?'mid':'bad',hz=g.gpsN>1?Math.max(.1,g.gpsN/Math.max(1,(t-g.t0)/1000-g.bgT)):0;
+  const gpsTx=age>=99?'GPS bekleniyor':`GPS ±${Math.round(nav.acc||0)} m · ${hz>=.95?Math.round(hz):hz.toFixed(1)}/sn`+(age>=5?` · ${Math.round(age)} sn yok`:'');
+  const senAge=g.senLastT?(t-g.senLastT)/1000:99,sc=!SEN.on?(SEN.state==='denied'?'bad':'off'):senAge>4?'bad':SEN.fw&&SEN.yS?'ok':'mid';
+  const senTx=!SEN.on?(SEN.state==='denied'?'Sensör izni yok':'Sensör kapalı'):senAge>4?'Sensör verisi yok':SEN.fw&&SEN.yS?'Sensör hazır':'Sensör öğreniyor';
+  const keys=['tomtom','mapbox'].some(p=>store.get(PROV[p].key,''));
+  const tc=!S.live||!keys?'off':g.trOk===false?'bad':'ok',lastT=g.trLast||nav.refT||0;
+  const trTx=!S.live||!keys?'Trafik kapalı':g.trOk===false?'Trafik alınamadı':((t-lastT)<60000?'Trafik az önce':`Trafik ${Math.round((t-lastT)/60000)} dk önce`);
+  const et=g.etN+(nav.rec&&nav.rec.ets?0:0);
+  $('stripTx').innerHTML=`<i class="${gc}"></i>${gpsTx}<span class="gp"></span><i class="${sc}"></i>${senTx}<span class="gp"></span><i class="${tc}"></i>${trTx}<span class="gp wide"></span><span class="wide">Bu sürüş: ${et} parça · ${nav.bumpN||0} sarsıntı</span>`;
+  if(!$('stripD').hidden)stripDetail();
+}
+function stripDetail(){
+  const nav=S.nav;if(!nav)return;const o=dgOut(nav),d=$('stripD'),ok=x=>x?'✓':'✗';
+  const tr=Object.entries(o.tr).map(([p,[a,b]])=>`${PROV[p].name} ${a} başarılı${b?`, ${b} hatalı`:''}`).join(' · ')||'bu sürüşte henüz tazeleme yok';
+  d.innerHTML=`<b>Canlı durum</b>
+  <p>GPS: ${o.gpsN} konum, ortalama ${o.gpsInt??'–'} sn'de bir, doğruluk ±${o.acc??'–'} m. En uzun kesinti ${o.gapMax} sn${o.gapN?` (5 sn'yi aşan ${o.gapN} kesinti)`:''}.</p>
+  <p>Arka plan: ${o.bgN?`${o.bgN} kez, toplam ${dkSn(o.bgT)} veri alınamadı`:'uygulama hiç arka plana geçmedi'}.</p>
+  <p>Sensör: ${o.senOn?`açık · veri gelen süre %${o.senPct} (saniyede ${o.senHz} ölçüm)`:'kapalı'}. Telefonun duruşu: ileri yön ${ok(SEN.fw)}${o.calFw!=null?` (${dkSn(o.calFw)})`:''} · jiroskop ${ok(SEN.yS)}${o.calYaw!=null?` (${dkSn(o.calYaw)})`:''} · pusula ${ok(SEN.cmpOK)}${o.resets?` · ${o.resets} kez yerinden oynadı`:''}.</p>
+  <p>Trafik: ${tr}.</p>
+  <p>Bu sürüşte: ${o.et} sokak parçası ölçüldü, ${o.bump} sarsıntı işaretlendi.</p>`;
+}
+$('navStrip').addEventListener('click',()=>{buzz();const d=$('stripD');d.hidden=!d.hidden;if(!d.hidden)stripDetail();});
 // ---------- sürüş: rota renkleri (haki; canlı trafikte sarı/kırmızı; geçilen kısım gri) ----------
 let navLay=null;
 const TCOL={k:()=>css('--khaki'),y:()=>'#EDB61E',r:()=>'#D23B32',d:()=>'#A3A39A'};
@@ -2753,8 +2822,9 @@ async function navRefresh(nav){
     const G=S.res.G,A=nav.A,al=nav.lastAlong||0;let k=0;while(k<A.path.length-1&&A.cum[k+1]<al)k++;
     const tb=tripBox(boxOf(A.pts.slice(k).map(p=>({lat:p[0],lon:p[1]})))),srcs=[];
     await Promise.all(ks.map(async([pid,key])=>{try{const x=await fetchTraffic(pid,tb,key);srcs.push({pid,name:PROV[pid].name,TR:applyTraffic(G,x.segs,tb),segs:x.segs,t:x.t});}catch(e){}}));
+    if(S.nav===nav&&nav.dg&&!srcs.length){for(const [pid] of ks){nav.dg.tr[pid]=nav.dg.tr[pid]||[0,0];nav.dg.tr[pid][1]++;}nav.dg.trOk=false;nav.dg.trLast=Date.now();}
     if(S.nav!==nav||nav.A!==A||!srcs.length)return;
-    nav.srcs=srcs;nav.lv=null;navPaint(nav);miniRoute(nav);
+    nav.srcs=srcs;nav.lv=null;navPaint(nav);miniRoute(nav);if(nav.dg){for(const [pid] of ks){const ok=srcs.some(x=>x.pid===pid);nav.dg.tr[pid]=nav.dg.tr[pid]||[0,0];nav.dg.tr[pid][ok?0:1]++;}nav.dg.trLast=Date.now();nav.dg.trOk=srcs.length>0;}
     altCheck(nav,srcs);
   }finally{nav.refBusy=false;}
 }
@@ -2799,6 +2869,7 @@ const JVT=new Set(['turn','sharp','slight','ring']);
 function jvLabel(s){if(s.t==='ring')return `Döner kavşak · ${s.n}. çıkış`;return (s.t==='slight'?'Hafif ':s.t==='sharp'?'Keskin ':'')+(s.dir==='L'?'sola':'sağa');}
 function jvUpdate(nav,al){
   const A=nav.A;
+  if(nav.stoppedFor>=2){if(nav.jv)jvHide(nav);return;}     // dururken kavşak kutusu kapanır ("Işıkta" düğmesi yerinde kalsın)
   let s=A.steps.find(x=>JVT.has(x.t)&&x.at>al-20&&x.at-al<=250);
   const nx=A.steps.find(x=>JVT.has(x.t)&&x.at>al+3);
   if(s&&s.at<=al+3&&nx&&nx!==s&&nx.at-al<=250)s=nx;          // art arda dönüş: sonrakine geç
