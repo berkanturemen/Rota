@@ -136,6 +136,20 @@ h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:
 .srow{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 0 4px}
 .srow label,.srow span{font-size:17px}
 .srow output{font-weight:600;color:var(--bordInk);font-variant-numeric:tabular-nums}
+#senBox .srow>span{flex:none}#senBox .srow output{text-align:right;min-width:0}
+#calBtn{margin-top:10px}
+#calBox{margin:12px 0 16px;padding:16px;border-radius:16px;background:var(--khakiSoft)}
+#calBox .calNo{display:flex;gap:6px;margin-bottom:10px}
+#calBox .calNo i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--khaki) 25%,transparent)}
+#calBox .calNo i.on{background:var(--khaki)}
+#calTx{font-size:17px;font-weight:600;line-height:1.35;margin:0 0 12px;min-height:46px;color:var(--ink)}
+#calTx.ok{color:var(--khaki)}#calTx.bad{color:var(--bad)}
+#calArr{display:grid;grid-template-columns:repeat(3,72px);grid-template-rows:repeat(3,72px);gap:8px;justify-content:center;margin:4px 0 14px}
+#calArr button{border-radius:18px;background:var(--bord);color:var(--onBord);font-size:34px;font-weight:700}
+#calArr button:active{background:var(--bord2)}
+#calArr [data-ca=u]{grid-area:1/2}#calArr [data-ca=l]{grid-area:2/1}#calArr [data-ca=r]{grid-area:2/3}#calArr [data-ca=d]{grid-area:3/2}
+#calBar{height:8px;border-radius:4px;background:color-mix(in srgb,var(--khaki) 20%,transparent);overflow:hidden;margin-bottom:12px}
+#calBar i{display:block;height:100%;width:0;background:var(--khaki);transition:width .15s}
 .srow small{color:var(--mut);font-size:13px;display:block}
 input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;background:none;margin:0 0 6px}
 input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(to right,var(--bord) var(--p,50%),var(--line) var(--p,50%))}
@@ -360,6 +374,15 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <div class="srow"><span>Durum</span><output id="senV">Kapalı</output></div>
 <div class="srow"><label for="stripOn">Sürüşte alttaki durum şeridi<small>GPS, sensör ve trafik verisinin gelip gelmediğini gösterir</small></label><input id="stripOn" type="checkbox" class="switch" role="switch"></div>
 <button id="senBtn" class="btn secondary rp">Hareket sensörüne izin ver</button>
+<button id="calBtn" class="btn secondary rp">Elle kalibre et</button>
+<p class="sm" id="calHint">Araç park halindeyken, 15 saniye. Telefon tutucuda başka açıyla konmadıkça bir daha gerekmez.</p>
+<div id="calBox" hidden>
+<div class="calNo"><i data-cs="1"></i><i data-cs="2"></i><i data-cs="3"></i></div>
+<p id="calTx"></p>
+<div id="calArr" hidden><button data-ca="u" aria-label="Yukarı">↑</button><button data-ca="l" aria-label="Sol">←</button><button data-ca="r" aria-label="Sağ">→</button><button data-ca="d" aria-label="Aşağı">↓</button></div>
+<div id="calBar"><i></i></div>
+<button id="calX" class="btn danger rp">Vazgeç</button>
+</div>
 </details>
 <details class="card list" id="learnBox"><summary>Sürüşlerinden öğrenilenler</summary>
 <div id="learnOut"></div>
@@ -2648,16 +2671,21 @@ function rqMap(li,s,t,pin){
 // ---------- hareket sensörleri: ivmeölçer + jiroskop + pusula ----------
 // Telefon araçta sabit: yerçekimi yönü (dururken), aracın ileri yönü (düz hızlanmalarda, GPS ile) ve jiroskop işareti
 // (dönüşlerde, GPS yönüyle) kendiliğinden öğrenilir. Tutucudan alınınca hepsi sıfırlanır.
-const SEN={on:false,state:'off',g:null,gF:null,t:0,fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,acc:0,dv:0,yaw:0,turn:0,quiet:0,hz:[0,0,0],hzN:0,yInt:0,
+const SEN={on:false,state:'off',g:null,gF:null,t:0,fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,acc:0,dv:0,yaw:0,turn:0,quiet:0,hz:[0,0,0],hzN:0,yIv:[0,0,0],
+  yAx:null,yU:1,yAc:null,yAcU:1,yBad:0,omN:0,man:false,pAn:null,pb:null,
   cmp:null,cmpOff:null,cmpD:[],cmpOK:false,lastBump:0,unst:0};
+// jiroskop ekseni: telefonun hangi dönüş bileşeni aracın dönüşü, hangi işaretle ve hangi birimle (°/sn ya da rad/sn) — GPS yönüyle ya da elle kalibrasyonla öğrenilir
+const nrm3=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
+const CAL={on:false};
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
-function sensReset(why){if(S.nav&&S.nav.dg)S.nav.dg.resets++;Object.assign(SEN,{fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,yW:[],acc:0,turn:0,cmpOff:null,cmpD:[],cmpOK:false,gRef:null,unst:0,restored:false,fwBad:0});
+function sensReset(why){if(S.nav&&S.nav.dg)S.nav.dg.resets++;Object.assign(SEN,{fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,yW:[],yAx:null,yU:1,yAc:null,yBad:0,man:false,acc:0,turn:0,cmpOff:null,cmpD:[],cmpOK:false,gRef:null,unst:0,restored:false,fwBad:0});
   try{localStorage.removeItem('as_senCal');}catch(e){}SEN.state='cal';senShow(why);}
 // öğrenilen duruşu sakla: uygulama yeniden açılınca telefon aynı yerde duruyorsa baştan öğrenmeye gerek yok
-function senSave(){if(!SEN.gRef||!(SEN.fw||SEN.yS))return;store.set('senCal',{g:SEN.gRef,fw:SEN.fw,yS:SEN.yS,cmpOff:SEN.cmpOff,cmpOK:SEN.cmpOK,t:Date.now()});}
+function senSave(){if(!SEN.gRef||!(SEN.fw||SEN.yS))return;store.set('senCal',{g:SEN.gRef,fw:SEN.fw,yS:SEN.yS,yAx:SEN.yAx,yU:SEN.yU,man:!!SEN.man,cmpOff:SEN.cmpOff,cmpOK:SEN.cmpOK,t:Date.now()});}
 function senRestore(gu){SEN.rTried=true;const c=store.get('senCal',null);if(!c||!c.g)return;
   const cs=dot3(gu,c.g);if(cs<Math.cos(12*Math.PI/180))return;            // telefon başka açıda: yeniden öğren
-  Object.assign(SEN,{gRef:gu.slice(),fw:c.fw||null,yS:c.yS||0,yV:c.yS?3*c.yS:0,cmpOff:c.cmpOff,cmpOK:!!c.cmpOK,restored:true,fwBad:0});
+  const yAx=c.yAx||(c.yS?c.g.map(v=>v*c.yS):null);     // eski kayıt: eksen yerçekimi yönüydü
+  Object.assign(SEN,{gRef:gu.slice(),fw:c.fw||null,yAx,yU:c.yU||1,yS:yAx?1:0,yV:yAx?2:0,man:!!c.man,cmpOff:c.cmpOff,cmpOK:!!c.cmpOK,restored:true,fwBad:0,yBad:0});
   if(SEN.fw&&SEN.yS)SEN.state='ok';if(S.nav&&S.nav.dg)S.nav.dg.restored=true;senShow();}
 async function sensAsk(fromUser){
   try{
@@ -2669,7 +2697,7 @@ async function sensAsk(fromUser){
 function sensStart(){if(SEN.on)return;SEN.on=true;SEN.state='cal';addEventListener('devicemotion',onMotion);addEventListener('deviceorientation',onOrient);senShow();}
 function senShow(why){const o=$('senV');if(!o)return;
   o.textContent=SEN.state==='off'?(store.get('sens',false)?'İzin verilmişti · sürüş başlayınca açılır':'Kapalı'):SEN.state==='denied'?'İzin verilmedi (Ayarlar › Safari › Hareket ve Yönlendirme)':SEN.state==='err'?'Bu tarayıcıda kullanılamıyor':
-    why?why:!SEN.fw||!SEN.yS?'Açık · telefonun duruşu öğreniliyor ('+senWait()+')':'Açık · hazır'+(SEN.restored?' (kayıtlı duruş)':'')+(SEN.cmpOK?' · pusula':'');
+    why?why:!SEN.fw||!SEN.yS?'Açık · duruş öğreniliyor ('+senWait()+')':'Açık · hazır'+(SEN.man?' (elle kalibre)':SEN.restored?' (kayıtlı duruş)':'')+(SEN.cmpOK?' · pusula':'');
   $('senBtn').hidden=SEN.on;$('senBtn').textContent=store.get('sens',false)?'Şimdi aç':'Hareket sensörüne izin ver';}
 function onOrient(e){let h=e.webkitCompassHeading;if(h==null&&e.absolute&&e.alpha!=null)h=360-e.alpha;if(h!=null&&!isNaN(h))SEN.cmp=h;}
 function onMotion(e){
@@ -2682,53 +2710,78 @@ function onMotion(e){
   const calm=fused||Math.abs(Math.hypot(...A)-9.81)<.15;
   SEN.g=lp(SEN.g,1-Math.exp(-dt/(fused?.5:calm?5:30)));SEN.gF=lp(SEN.gF,1-Math.exp(-dt/.35));
   const gn=Math.hypot(...SEN.g)||1,gu=SEN.g.map(v=>v/gn);
-  const rr=e.rotationRate,om=rr&&rr.alpha!=null?[rr.beta||0,rr.gamma||0,rr.alpha||0]:null;
+  const rr=e.rotationRate,om=rr&&(rr.alpha!=null||rr.beta!=null||rr.gamma!=null)?[rr.beta||0,rr.gamma||0,rr.alpha||0]:null;
+  if(om)SEN.omN++;
+  if(CAL.on)calMotion(gu,om,dt,now);
   // tutucudan alındı mı: telefonun kendi eğilmesi (aracın dönüşü hariç) kısa sürede 25°'yi geçerse; jiroskop yoksa yerçekimi yönü değişiminden
   if(!SEN.rTried&&SEN.evN>30)senRestore(gu);
-  if(SEN.gRef){const cs=dot3(gu,SEN.gRef),lim=Math.cos((fused?20:30)*Math.PI/180);
+  if(SEN.gRef&&!CAL.on){const cs=dot3(gu,SEN.gRef),lim=Math.cos((fused?20:30)*Math.PI/180);
     if(cs<lim){SEN.unst+=dt;if(SEN.unst>(fused?1.5:3))sensReset('Telefon yerinden oynadı · yeniden öğreniliyor');}else SEN.unst=0;}
   else SEN.unst=0;
   const lin=fused?[u.x,u.y,u.z]:A.map((v,i)=>v-SEN.g[i]),av=dot3(lin,gu),hz=lin.map((v,i)=>v-av*gu[i]);
   SEN.hz=SEN.hz.map((v,i)=>v+hz[i]);SEN.hzN++;
-  // jiroskop: yere dik eksen etrafındaki dönüş (°/sn); işaret GPS ile öğrenilir (+ sağa)
-  const yaw=om?dot3(om,gu):0;
-  SEN.yInt+=yaw*dt;
-  const yw=SEN.yS?yaw*SEN.yS:0;SEN.yaw=yw;
+  // jiroskop: aracın dönüşü (°/sn, + sağa); eksen, işaret ve birim öğrenilir. Ham dönüş, GPS ölçümleri arasında toplanır
+  if(om)for(let i=0;i<3;i++)SEN.yIv[i]+=om[i]*dt;
+  if(SEN.yS&&!SEN.yAx)SEN.yAx=gu.map(v=>v*SEN.yS);
+  const yw=SEN.yAx&&om?dot3(om,SEN.yAx)*(SEN.yU||1):0;SEN.yaw=yw;
   // ileri ivme (m/s²) ve GPS ölçümünden beri hız değişimi
   if(SEN.fw&&!SEN.unst){SEN.acc=Math.max(-8,Math.min(6,dot3(hz,SEN.fw)));SEN.dv+=SEN.acc*dt;SEN.accLP=(SEN.accLP||0)+(SEN.acc-(SEN.accLP||0))*(1-Math.exp(-dt/.3));}else{SEN.acc=0;SEN.accLP=0;}
   // dönüş algılama: 30°'yi geçen sürekli dönüş
-  if(SEN.yS){if(Math.abs(yw)>6){SEN.turn+=yw*dt;SEN.quiet=0;}else{SEN.quiet+=dt;if(SEN.quiet>.7){SEN.turn=0;SEN.turnSent=false;}}
+  if(SEN.yS&&!CAL.on){if(Math.abs(yw)>6){SEN.turn+=yw*dt;SEN.quiet=0;}else{SEN.quiet+=dt;if(SEN.quiet>.7){SEN.turn=0;SEN.turnSent=false;}}
     if(!SEN.turnSent&&Math.abs(SEN.turn)>=30){SEN.turnSent=true;onGyroTurn(SEN.turn>0?'R':'L');}}
   // kasis: dikey sarsıntı (dönerken değil, 10-60 km/sa, telefon sabitken)
   const nav=S.nav;
-  if(nav&&nav.dispLL&&!SEN.unst&&Math.abs(av)>4.2&&Math.abs(yw)<15&&nav.v>=10&&nav.v<=60&&now-SEN.lastBump>1500){SEN.lastBump=now;bumpSeen(nav);}
+  if(nav&&nav.dispLL&&!SEN.unst&&!CAL.on&&Math.abs(av)>4.2&&Math.abs(yw)<15&&nav.v>=10&&nav.v<=60&&now-SEN.lastBump>1500){SEN.lastBump=now;bumpSeen(nav);}
 }
 // her GPS ölçümünde: ileri yönü ve jiroskop işaretini öğren, pusulayı GPS yönüyle hizala
 function sensFix(nav,speed,heading){
-  if(!SEN.on)return;const hzA=SEN.hzN?SEN.hz.map(v=>v/SEN.hzN):null;SEN.hz=[0,0,0];SEN.hzN=0;const yInt=SEN.yInt;SEN.yInt=0;
-  const now=performance.now(),pv=SEN.pv,dt=pv?(now-pv.t)/1000:0;SEN.pv={t:now,v:speed,h:heading};SEN.dv=0;
-  if(!pv||dt<.5||dt>2.5||speed==null||pv.v==null||SEN.unst)return;
-  const fw0=SEN.fw,yS0=SEN.yS;
-  const hOk=heading!=null&&pv.h!=null&&heading>=0&&pv.h>=0&&speed>2&&pv.v>2,dH=hOk?(heading-pv.h+540)%360-180:null,aG=(speed-pv.v)/dt,dh=dH!=null?dH/dt:null;
+  if(!SEN.on)return;const hzA=SEN.hzN?SEN.hz.map(v=>v/SEN.hzN):null;SEN.hz=[0,0,0];SEN.hzN=0;const yIv=SEN.yIv;SEN.yIv=[0,0,0];
+  const now=performance.now(),pv=SEN.pv,dt=pv?(now-pv.t)/1000:0,g=nav.dg;
+  // gidiş yönü: GPS vermezse (iPhone bazen boş bırakır) en az 4 m aralıklı iki konum arasındaki çizgiden
+  const gpsH=heading!=null&&!isNaN(heading)&&heading>=0,moving=speed!=null&&speed>2,pos=nav.pos;
+  if(pos&&(nav.acc==null||nav.acc<=25)){if(!SEN.pAn||hav(SEN.pAn[0],SEN.pAn[1],pos[0],pos[1])>300)SEN.pAn=pos.slice();
+    else if(hav(SEN.pAn[0],SEN.pAn[1],pos[0],pos[1])>=4){SEN.pb=brg(SEN.pAn[0],SEN.pAn[1],pos[0],pos[1]);SEN.pAn=pos.slice();}}
+  const hE=gpsH?heading:moving&&SEN.pb!=null?SEN.pb:null;
+  if(g&&moving){g.hN++;if(gpsH)g.hG++;else if(hE!=null)g.hP++;}
+  SEN.pv={t:now,v:speed,h:hE};SEN.dv=0;
+  if(CAL.on||!pv||dt<.5||dt>2.5||speed==null||pv.v==null||SEN.unst)return;
+  if(SEN.yS&&!SEN.yAx&&SEN.g)SEN.yAx=nrm3(SEN.g).map(v=>v*SEN.yS);
+  const fw0=SEN.fw,yS0=SEN.yS,yAx0=SEN.yAx;
+  const hOk=hE!=null&&pv.h!=null&&speed>2&&pv.v>2,dH=hOk?(hE-pv.h+540)%360-180:null,aG=(speed-pv.v)/dt,dh=dH!=null?dH/dt:null;
   // ileri yön: düz giderken belirgin hızlanma/frenleme (öğrenildikten sonra da yenilenir)
   if(hzA&&Math.abs(aG)>.5&&(dh==null||Math.abs(dh)<4)&&Math.hypot(...hzA)>.15){
-    if(SEN.fw){const ag=Math.sign(dot3(hzA,SEN.fw))===Math.sign(aG);SEN.fwBad=ag?0:(SEN.fwBad||0)+1;if(SEN.fwBad>=3){SEN.fw=null;SEN.fwS=[0,0,0];SEN.fwN=0;SEN.fwBad=0;}}
+    if(SEN.fw){const ag=Math.sign(dot3(hzA,SEN.fw))===Math.sign(aG);SEN.fwBad=ag?0:(SEN.fwBad||0)+1;if(SEN.fwBad>=3){if(SEN.man&&SEN.fwN<4)SEN.fw=SEN.fw.map(v=>-v);else{SEN.fw=null;SEN.fwS=[0,0,0];SEN.fwN=0;}SEN.fwBad=0;}}
     for(let i=0;i<3;i++)SEN.fwS[i]+=aG*hzA[i];SEN.fwN++;
     if(SEN.fwN>=4){const n=Math.hypot(...SEN.fwS);if(n>0)SEN.fw=SEN.fwS.map(v=>v/n);}}
   // jiroskop işareti: birkaç saniyelik pencerede GPS yönü ile jiroskop dönüşü karşılaştırılır (yavaş kavşak dönüşleri de sayılır)
   const W=SEN.yW||(SEN.yW=[]);
-  if(dH!=null){W.push([dH,yInt]);if(W.length>5)W.shift();
-    let sH=0,sY=0;for(const [a,b] of W){sH+=a;sY+=b;}
-    const rt=Math.abs(sY)/(Math.abs(sH)||1);
-    if(Math.abs(sH)>25&&Math.abs(sY)>15&&rt>.4&&rt<2.5){SEN.yV+=Math.sign(sH*sY);W.length=0;if(Math.abs(SEN.yV)>=2)SEN.yS=Math.sign(SEN.yV);}}
+  if(dH!=null){W.push([dH,yIv]);if(W.length>5)W.shift();
+    let sH=0;const sV=[0,0,0];for(const [a,b] of W){sH+=a;for(let i=0;i<3;i++)sV[i]+=b[i];}
+    if(Math.abs(sH)>25)yawLearn(sH,sV,W,g);}
   else W.length=0;
   if(!SEN.gRef&&(SEN.fw||SEN.yS)&&SEN.g){const n=Math.hypot(...SEN.g)||1;SEN.gRef=SEN.g.map(v=>v/n);}
-  if(SEN.fw!==fw0||SEN.yS!==yS0||(SEN.cmpOK&&!SEN.cmpSaved)){SEN.cmpSaved=SEN.cmpOK;senSave();}
+  if(SEN.fw!==fw0||SEN.yS!==yS0||SEN.yAx!==yAx0||(SEN.cmpOK&&!SEN.cmpSaved)){SEN.cmpSaved=SEN.cmpOK;senSave();}
   // pusula: düz ve hızlı giderken GPS yönüyle aradaki fark; tutarlıysa kullanılır (MagSafe mıknatısı bozabilir)
   if(SEN.cmp!=null&&heading!=null&&heading>=0&&speed>5&&dh!=null&&Math.abs(dh)<3){SEN.cmpD.push((heading-SEN.cmp+540)%360-180);if(SEN.cmpD.length>20)SEN.cmpD.shift();
     if(SEN.cmpD.length>=6){let sx=0,sy=0;for(const d of SEN.cmpD){sx+=Math.cos(d*Math.PI/180);sy+=Math.sin(d*Math.PI/180);}
       const R=Math.hypot(sx,sy)/SEN.cmpD.length;SEN.cmpOff=Math.atan2(sy,sx)*180/Math.PI;SEN.cmpOK=R>.95;}}
   if(SEN.state==='cal'&&SEN.fw&&SEN.yS)SEN.state='ok';senShow();
+}
+// bir dönüş penceresi: GPS yön değişimi (sH, °) ile ham jiroskop toplamı (sV) karşılaştırılır.
+// Oran ~1 ise birim °/sn, ~1/57 ise rad/sn; vektörün yönü dönüş eksenini ve işaretini verir. Aynı sonuç iki kez görülünce öğrenilir.
+function yawLearn(sH,sV,W,g){
+  const m=Math.hypot(...sV),rt=m/Math.abs(sH),u=rt>.4&&rt<2.5?1:rt>.4/57.3&&rt<2.5/57.3?180/Math.PI:0;
+  if(g){g.turnN++;g.yRt=Math.round(rt*1000)/1000;}
+  if(!u||m*u<15)return;
+  W.length=0;if(g)g.yVt++;
+  const c=sV.map(v=>v/m*Math.sign(sH));
+  if(SEN.yAx){
+    if(dot3(c,SEN.yAx)>.7&&u===SEN.yU){SEN.yBad=0;SEN.yAx=nrm3(SEN.yAx.map((v,i)=>v*4+c[i]));}
+    else if(++SEN.yBad>=2){Object.assign(SEN,{yAx:null,yS:0,yAc:c,yAcU:u,yV:1,yBad:0,man:false});}
+    return;}
+  if(SEN.yAc&&dot3(c,SEN.yAc)>.8&&u===SEN.yAcU){SEN.yV++;SEN.yAc=nrm3(SEN.yAc.map((v,i)=>v+c[i]));}
+  else{SEN.yAc=c;SEN.yAcU=u;SEN.yV=1;}
+  if(SEN.yV>=2){SEN.yAx=SEN.yAc;SEN.yU=SEN.yAcU;SEN.yS=1;SEN.yAc=null;}
 }
 const senWait=()=>!SEN.fw&&!SEN.yS?'hızlanma ve dönüş bekleniyor':!SEN.fw?'hızlanma bekleniyor':'dönüş bekleniyor';
 const cmpHeading=()=>SEN.cmpOK&&SEN.cmp!=null?(SEN.cmp+SEN.cmpOff+360)%360:null;
@@ -2743,12 +2796,65 @@ function onGyroTurn(dir){
 function bumpSeen(nav){const [la,lo]=nav.dispLL,d=new Date(),day=d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
   const n0=LD2.bump.filter(isBump).length;bumpAdd(la,lo,[day],1);nav.bumpN=(nav.bumpN||0)+1;if(LD2.bump.filter(isBump).length>n0)applyBucket();}
 $('senBtn').addEventListener('click',async()=>{buzz();await sensAsk(true);});
+// ---------- elle kalibrasyon (araç park halinde): 1) telefon yuvada dokunmadan 2 sn  2) aracın önünü gösteren ok  3) saat yönünde çeyrek tur, geri koy ----------
+const D2R=Math.PI/180;
+function calUI(tx,cls){const b=$('calBox');b.hidden=!CAL.on&&!tx;$('calBtn').hidden=CAL.on;$('calHint').hidden=CAL.on||!!tx;
+  if(tx!=null){$('calTx').textContent=tx;$('calTx').className=cls||'';}
+  $('calArr').hidden=!(CAL.on&&CAL.st===2);$('calBar').hidden=!CAL.on||CAL.st===2;$('calX').textContent=CAL.on?'Vazgeç':'Kapat';
+  document.querySelectorAll('#calBox [data-cs]').forEach(i=>i.classList.toggle('on',+i.dataset.cs<=(CAL.on?CAL.st:CAL.done?3:0)));}
+const calBar=f=>{$('calBar').firstElementChild.style.width=Math.round(Math.max(0,Math.min(1,f))*100)+'%';};
+async function calStart(){buzz();
+  if(!SEN.on){const ok=await sensAsk(true);if(!ok){Object.assign(CAL,{on:false,done:false});calUI('Hareket sensörüne izin verilmedi. Ayarlar › Safari › Hareket ve Yönlendirme’den izin verip yeniden dene.','bad');return;}}
+  Object.assign(CAL,{on:true,done:false,st:1,ts:performance.now(),ev:SEN.evN||0,hold:null,hT:0});
+  calUI('1/3 · Telefonu yuvaya her zamanki gibi koy ve 2 saniye dokunma.');calBar(0);
+  setTimeout(()=>{if(CAL.on&&CAL.st===1&&(SEN.evN||0)-CAL.ev<5)calEnd('Sensör verisi gelmiyor. Bu tarayıcı hareket sensörünü vermiyor olabilir.','bad');},2500);}
+function calEnd(tx,cls,done){CAL.on=false;CAL.done=!!done;calUI(tx,cls);}
+function calStep3(){Object.assign(CAL,{st:3,ts:performance.now(),v:[0,0,0],pk:0,vp:null,cmp0:SEN.cmp,cmpP:null,back:0,off:0,omN:0,said:false});
+  calUI('3/3 · Telefonu yuvada düz tutarak saat yönünde çeyrek tur çevir, sonra eski yerine geri koy.');calBar(0);}
+function calMotion(gu,om,dt,now){
+  if(now-CAL.ts>60000){calEnd('Süre doldu. Yeniden dene.','bad');return;}
+  if(CAL.st===1){
+    if(!CAL.hold||dot3(gu,CAL.hold)<Math.cos(3*D2R)){CAL.hold=gu.slice();CAL.hT=now;}
+    calBar((now-CAL.hT)/2000);
+    if(now-CAL.hT>=2000){CAL.g1=gu.slice();CAL.st=2;buzz();calUI('2/3 · Aracın önünü (ön camı) gösteren oka dokun.');}
+  }else if(CAL.st===3){
+    if(om)CAL.omN++;else if(now-CAL.ts>1500&&!CAL.omN){calEnd('Bu telefondan jiroskop verisi gelmiyor; dönüş elle öğretilemedi. İleri yön kaydedildi.','bad');calSave(null,1);return;}
+    if(dot3(gu,CAL.g1)<Math.cos(25*D2R)){CAL.off+=dt;if(CAL.off>1){Object.assign(CAL,{v:[0,0,0],pk:0,vp:null,cmp0:SEN.cmp,off:0,said:false});calUI('Telefonu kaldırmadan, yuvada düz tutarak çevir.','bad');}return;}
+    CAL.off=0;if(!om)return;if(CAL.cmp0==null&&SEN.cmp!=null&&!CAL.pk)CAL.cmp0=SEN.cmp;
+    for(let i=0;i<3;i++)CAL.v[i]+=om[i]*dt;const m=Math.hypot(...CAL.v);
+    if(m>CAL.pk){CAL.pk=m;CAL.vp=CAL.v.slice();CAL.cmpP=SEN.cmp;}
+    const pkOK=CAL.pk>=45||(CAL.pk>=.78&&CAL.pk<3.5),deg=CAL.pk>=3.5?1:180/Math.PI;
+    if(!pkOK)calBar(m*deg/90);
+    else{if(!CAL.said){CAL.said=true;buzz();calUI('3/3 · Tamam. Şimdi telefonu eski yerine geri koy.');}calBar(1-m/CAL.pk);}
+    if(pkOK&&m<.12*CAL.pk){CAL.back+=dt;if(CAL.back>.8)calFinish(gu);}else CAL.back=0;
+  }
+}
+// ok: ekranın o yönü, cihaz eksenlerinde (ekran yatayken döner)
+function calArrow(k){if(!CAL.on||CAL.st!==2)return;buzz();
+  let a=typeof window.orientation==='number'?window.orientation:(screen.orientation&&screen.orientation.angle)||0;a=(a>180?a-360:a)*D2R;
+  const up=[Math.sin(a),Math.cos(a),0],rt=[Math.cos(a),-Math.sin(a),0],v={u:up,d:up.map(x=>-x),r:rt,l:rt.map(x=>-x)}[k];
+  const g=CAL.g1,pj=nrm3(v.map((x,i)=>x-dot3(v,g)*g[i]));
+  // yüzü yukarı telefonda yerçekimi +z ise sensör doğru ivmeyi verir; −z ise ivmeler ters işaretlidir
+  CAL.fw=pj.map(x=>x*(g[2]<0?-1:1));CAL.k=k;calStep3();}
+function calFinish(gu){
+  const u=CAL.pk>=3.5?1:180/Math.PI,deg=CAL.pk*u;let sg=1;
+  // pusula dönüşü doğruluyorsa yönü ondan al (saat yönünün tersine çevrilse bile doğru öğrenilir); mıknatıs bozuyorsa saat yönü varsayılır
+  if(CAL.cmp0!=null&&CAL.cmpP!=null){const d=(CAL.cmpP-CAL.cmp0+540)%360-180;if(Math.abs(d)>deg*.5&&Math.abs(d)<deg*1.8)sg=Math.sign(d);}
+  calSave(nrm3(CAL.vp).map(x=>x*sg),u,gu);
+  calEnd('Kalibrasyon tamam ✓ Telefon bu açıda durdukça hazır gelecek.','ok',true);}
+function calSave(yAx,u,gu){
+  Object.assign(SEN,{gRef:(gu||CAL.g1).slice(),fw:CAL.fw,fwS:[0,0,0],fwN:0,fwBad:0,man:true,restored:false,unst:0});
+  if(yAx)Object.assign(SEN,{yAx,yU:u,yS:1,yV:2,yBad:0,yAc:null});
+  if(SEN.fw&&SEN.yS)SEN.state='ok';senSave();senShow();}
+$('calBtn').addEventListener('click',calStart);
+$('calX').addEventListener('click',()=>{buzz();if(CAL.on)calEnd(null);CAL.done=false;$('calBox').hidden=true;$('calBtn').hidden=false;$('calHint').hidden=false;});
+document.querySelectorAll('[data-ca]').forEach(b=>b.addEventListener('click',()=>calArrow(b.dataset.ca)));
 $('stripOn').checked=store.get('strip',true);$('stripOn').addEventListener('change',()=>{store.set('strip',$('stripOn').checked);buzz();});
 if(store.get('sens',false)&&(typeof DeviceMotionEvent==='undefined'||typeof DeviceMotionEvent.requestPermission!=='function'))sensStart();
 senShow();
 // ---------- sürüş teşhisi: telefondan gerçekten veri geldi mi (her sürüş kaydına ve yedeğe girer) ----------
 function dgNew(){return {t0:Date.now(),gpsN:0,gpsLast:0,gapMax:0,gapN:0,accS:0,accN:0,bgT:0,bgN:0,bg0:0,senOn:false,senSec:0,senEv:0,senEv0:0,senLastT:0,
-  calFw:null,calYaw:null,cmp:false,resets:0,tr:{},trLast:0,trOk:null,etN:0};}
+  calFw:null,calYaw:null,cmp:false,resets:0,tr:{},trLast:0,trOk:null,etN:0,hN:0,hG:0,hP:0,turnN:0,yVt:0,yRt:null,om0:SEN.omN,ev0:SEN.evN||0};}
 function dgFix(nav,acc){const g=nav.dg;if(!g)return;const t=Date.now();if(g.gpsLast){const gap=(t-g.gpsLast)/1000;if(gap>g.gapMax)g.gapMax=gap;if(gap>5)g.gapN++;}
   g.gpsLast=t;g.gpsN++;if(acc!=null&&acc<200){g.accS+=acc;g.accN++;}}
 function dgTick(nav){const g=nav.dg;if(!g)return;const t=Date.now(),dt=g.tk?(t-g.tk)/1000:0;g.tk=t;
@@ -2757,7 +2863,9 @@ function dgTick(nav){const g=nav.dg;if(!g)return;const t=Date.now(),dt=g.tk?(t-g
 function dgOut(nav){const g=nav.dg;if(!g)return null;const T=Math.max(1,(Date.now()-g.t0)/1000);
   return {gpsN:g.gpsN,gpsInt:g.gpsN>1?Math.round((T-g.bgT)/g.gpsN*10)/10:null,gapMax:Math.round(g.gapMax),gapN:g.gapN,acc:g.accN?Math.round(g.accS/g.accN):null,
     bgT:Math.round(g.bgT),bgN:g.bgN,senOn:g.senOn,senPct:Math.round(g.senSec/T*100),senHz:g.senSec?Math.round(g.senEv/g.senSec):0,
-    calFw:g.calFw,calYaw:g.calYaw,cmp:g.cmp,resets:g.resets,restored:!!g.restored,tr:g.tr,et:g.etN,bump:nav.bumpN||0};}
+    calFw:g.calFw,calYaw:g.calYaw,cmp:g.cmp,resets:g.resets,restored:!!g.restored,tr:g.tr,et:g.etN,bump:nav.bumpN||0,
+    hGps:g.hN?Math.round(g.hG/g.hN*100):null,hPos:g.hP,turns:g.turnN,votes:g.yVt,yRt:g.yRt,
+    gyro:(SEN.evN||0)>g.ev0?Math.round((SEN.omN-g.om0)/((SEN.evN||0)-g.ev0)*100):null,yU:SEN.yAx?(SEN.yU>1?'rad':'deg'):null,man:!!SEN.man};}
 // uygulama arka plana geçti mi: geri dönünce ne kadar süre veri alınamadığını göster
 document.addEventListener('visibilitychange',()=>{const nav=S.nav;if(!nav||!nav.dg)return;const g=nav.dg;
   if(document.hidden){g.bg0=Date.now();}
@@ -2787,6 +2895,7 @@ function stripDetail(){
   <p>GPS: ${o.gpsN} konum, ortalama ${o.gpsInt??'–'} sn'de bir, doğruluk ±${o.acc??'–'} m. En uzun kesinti ${o.gapMax} sn${o.gapN?` (5 sn'yi aşan ${o.gapN} kesinti)`:''}.</p>
   <p>Arka plan: ${o.bgN?`${o.bgN} kez, toplam ${dkSn(o.bgT)} veri alınamadı`:'uygulama hiç arka plana geçmedi'}.</p>
   <p>Sensör: ${o.senOn?`açık · veri gelen süre %${o.senPct} (saniyede ${o.senHz} ölçüm)`:'kapalı'}. Telefonun duruşu: ileri yön ${ok(SEN.fw)}${o.calFw!=null?` (${dkSn(o.calFw)})`:''} · jiroskop ${ok(SEN.yS)}${o.calYaw!=null?` (${dkSn(o.calYaw)})`:''} · pusula ${ok(SEN.cmpOK)}${o.resets?` · ${o.resets} kez yerinden oynadı`:''}.</p>
+  <p>Dönüş öğrenmesi: GPS yönü gelen ölçüm oranı %${o.hGps??'–'}${o.hPos?`, ${o.hPos} kez yön konumdan hesaplandı`:''} · jiroskop verisi %${o.gyro??'–'} · ${o.turns} dönüş ölçümü${o.yRt!=null?` (son oran ${o.yRt})`:''}${o.yU?` · birim ${o.yU==='rad'?'rad/sn':'°/sn'}`:''}${o.man?' · elle kalibre':''}.</p>
   <p>Trafik: ${tr}.</p>
   <p>Bu sürüşte: ${o.et} sokak parçası ölçüldü, ${o.bump} sarsıntı işaretlendi.</p>`;
 }
@@ -2938,7 +3047,7 @@ function jvFrame(nav,t){
   g.save();g.translate(x,y);g.rotate(ang);g.beginPath();g.moveTo(11,0);g.lineTo(-8,-8.5);g.lineTo(-3.5,0);g.lineTo(-8,8.5);g.closePath();
   g.fillStyle=css('--bord');g.strokeStyle='#fff';g.lineWidth=2.5;g.stroke();g.fill();g.restore();g.globalAlpha=1;
 }
-if(location.protocol==='file:')window.__NT={altCheck,navRefresh,trCombine,offerShow,navPaint,ml:()=>ml,SEN,sensStart,bumpAdd,applyBucket,LD:()=>LD2,onGyroTurn,animState,stats,etArr:G=>etArr(G)};   // sadece yerel test için
+if(location.protocol==='file:')window.__NT={altCheck,navRefresh,trCombine,offerShow,navPaint,ml:()=>ml,SEN,CAL,calArrow,trips:()=>TRIPS,dgOut:()=>S.nav&&dgOut(S.nav),sensStart,bumpAdd,applyBucket,LD:()=>LD2,onGyroTurn,animState,stats,etArr:G=>etArr(G)};   // sadece yerel test için
 function placeJv(){const j=$('jv');if(!j||j.hidden)return;if(isLand()){j.style.top='';return;}const t=$('navTop').getBoundingClientRect();j.style.top=Math.round(t.bottom+8)+'px';}
 // ---------- sürüş ekranı: akıcı imleç, mini rota haritası, hava, hızlanma çizgisi ----------
 const ARW='<svg viewBox="0 0 40 40"><path d="M20 3 35 35 20 27.5 5 35z" fill="#7B1E34" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg>';

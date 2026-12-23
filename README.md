@@ -52,7 +52,7 @@ OpenStreetMap'te bir sokak yanlışlıkla çift yön girilmiş olabilir. Bu yüz
 - **Akıcı imleç:** GPS saniyede bir konum verir; aradaki hareket rota üzerinde saniyede 60 kare canlandırılır. Bordo ok, gidiş yönüne yumuşakça döner.
 - **Mini rota haritası:** Yön barının altındaki yarı saydam küçük haritada rotanın tamamı ve konumun görünür; dokununca büyür.
 - **Canlı durum şeridi:** Sürüşte altta GPS, sensör ve trafik verisinin gelip gelmediği görünür; uygulama arka plana geçtiyse ne kadar veri kaçtığı söylenir. Her sürüş kaydına bir teşhis özeti girer.
-- **Gecikmesiz imleç:** GPS'in gecikmesi hıza göre telafi edilir; hareket sensörüyle frende/gazda anında tepki, jiroskopla dönüş tam kavşakta.
+- **Gecikmesiz imleç:** GPS'in gecikmesi hıza göre telafi edilir; hareket sensörüyle frende/gazda anında tepki, jiroskopla dönüş tam kavşakta. Telefonun tutucudaki duruşu sürerken kendiliğinden öğrenilir; beklemek istemeyen 15 saniyelik elle kalibrasyonla hemen hazır eder.
 - **Sokak süreleri:** Her sokak parçasının gerçek geçiş süresi gün/saat dilimine göre öğrenilir ve rota hesabına girer.
 - **Kasis tespiti:** Sarsıntılar işaretlenir, iki ayrı günde tekrarlananlar kasis olarak kaydedilir; Konforlu karakter kaçınır.
 - **Renkli rota:** Sürerken rota haki çizilir; canlı trafikte yavaş kısımlar sarı, sıkışık kısımlar kırmızı, geçtiğin kısım gri.
