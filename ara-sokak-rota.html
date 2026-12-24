@@ -779,6 +779,9 @@ function buildGraph(data){
   G.block=new Uint8Array(E);applyRoadFixes(G);computeProbable(G);
   G.main=mainSCC(N,off,adj,G.et);
   G.snap=(a,b,mode)=>{let best=-1,bd=1e9;for(let r=1;r<=12&&best<0;r++)near(a,b,r,i=>{if(!G.main[i])return;if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<bd){bd=d;best=i;}});return best;};
+  // yedek bağlantı noktaları: en yakın düğümden rota kurulamazsa (ör. dönüş yasağı tuzağı) maxD metre içindeki diğer yol düğümleri, yakından uzağa
+  G.snapK=(a,b,mode,k,maxD)=>{const c=[];near(a,b,Math.ceil(maxD/80),i=>{if(!G.main[i])return;if((mode!=='in'&&off[i+1]===off[i])||(mode!=='out'&&indeg[i]===0))return;const d=hav(a,b,G.lat[i],G.lon[i]);if(d<=maxD)c.push([d,i]);});
+    c.sort((x,y)=>x[0]-y[0]);return c.slice(0,k).map(x=>x[1]);};
   return G;
 }
 
@@ -1027,7 +1030,7 @@ function route(G,s,t,P){
   const tc=(e1,e2)=>{
     const v=et[e1],u=ef[e1],w=et[e2];
     if(w===u)return deg[v]<=1?25:-1;
-    if(rn[v]&&!P.noRestr){const r=rs.get(ew[e1]*N+v);if(r){if(r.no.has(ew[e2]))return -1;if(r.only&&!r.only.has(ew[e2]))return -1;}}
+    if(rn[v]){const r=rs.get(ew[e1]*N+v);if(r){if(r.no.has(ew[e2]))return -1;if(r.only&&!r.only.has(ew[e2]))return -1;}}
     if(deg[v]<=2)return 0;
     const d=turnAng(G,e1,e2);let c=0;
     if(d<-35)c=P.left;else if(d>35)c=P.right;
@@ -1732,20 +1735,33 @@ async function compute(points,quiet){
   if(S2.length){TR=new Float32Array(G.E);for(let e=0;e<G.E;e++){let sum=0,n=0,cl=false;for(const x of S2){const v=x.TR[e];if(v<0)cl=true;else if(v>0){sum+=v;n++;}}TR[e]=cl?-1:n?sum/n:0;}}
   PROG.set(3,'run','');await tick();
   let note='';
-  const legs=P=>{const path=[],vIdx=[];for(let i=0;i<last;i++){if(nodes[i]===nodes[i+1])continue;const r=route(G,nodes[i],nodes[i+1],P);if(!r)return null;path.push(...r);if(i+1<last)vIdx.push(path.length);}return path.length?{path,vIdx}:null;};
+  let ns=nodes;               // bağlantı düğümleri; yedek bağlantı bulunursa sonraki karakterler de onu kullanır
+  const legs=(P,N=ns)=>{const path=[],vIdx=[];legs.fail=-1;for(let i=0;i<last;i++){if(N[i]===N[i+1])continue;const r=route(G,N[i],N[i+1],P);if(!r){legs.fail=i;return null;}path.push(...r);if(i+1<last)vIdx.push(path.length);}return path.length?{path,vIdx}:null;};
   if(nodes.every((n,i)=>i===0||n===nodes[i-1])){const d=Math.round(hav(points[0].lat,points[0].lon,points[last].lat,points[last].lon));
     throw new Error(`Başlangıç (${points[0].label||'?'}) ve varış (${points[last].label||'?'}) aynı noktaya denk geliyor (aralarında ${d} m). Daha uzak bir varış seç.`);}
-  // bulunamazsa sırayla gevşet: önce "kapalı yol" bilgisini yumuşat, sonra dönüş yasaklarını yok say
+  // Bulunamazsa: önce trafik servisinin bildirdiği kapanmayı "çok yavaş" say (geçici ve bazen hatalı bilgi).
+  // Tek yön, dönüş yasağı, araç giremez ve bariyer HİÇBİR koşulda gevşetilmez; onun yerine kopan bölümün uçları
+  // yakındaki başka yol noktalarına bağlanıp yeniden denenir (başlangıç 150 m, varış ve ara noktalar 250 m). Olmazsa rota yok.
   const TRsoft=TR?TR.map(v=>v<0?.05:v):null;
+  const modeOf=i=>i===0?'out':i===last?'in':'both',lim=i=>i===0?150:250;
+  const reattach=P=>{const N=ns.slice();
+    for(let k=0;k<=last;k++){let r=legs(P,N);if(r)return {r,N};const i=legs.fail;if(i<0)return null;
+      const A=[N[i],...G.snapK(points[i].lat,points[i].lon,modeOf(i),6,lim(i)).filter(x=>x!==N[i])],B=[N[i+1],...G.snapK(points[i+1].lat,points[i+1].lon,modeOf(i+1),6,lim(i+1)).filter(x=>x!==N[i+1])];
+      const pr=[];for(const a of A)for(const b of B)if((a!==N[i]||b!==N[i+1])&&a!==b)pr.push([hav(points[i].lat,points[i].lon,G.lat[a],G.lon[a])+hav(points[i+1].lat,points[i+1].lon,G.lat[b],G.lon[b]),a,b]);
+      pr.sort((x,y)=>x[0]-y[0]);let ok=false;
+      for(const [,a,b] of pr.slice(0,20)){if(route(G,a,b,P)){N[i]=a;N[i+1]=b;ok=true;break;}}
+      if(!ok)return null;}
+    return null;};
+  const moved=N=>N.map((n,i)=>n===nodes[i]?'':`${i===0?'Başlangıç':i===last?'Varış':'Bir ara nokta'} en yakın yoldan kurallara uygun bağlanamadı; ${Math.round(hav(points[i].lat,points[i].lon,G.lat[n],G.lon[n]))} m ötedeki yoldan bağlandı. `).join('');
   const robust=P=>{let r=legs(P);if(r)return r;
     if(TR){r=legs({...P,traffic:TRsoft});if(r){note='Trafik verisindeki bir yol kapanması rotayı tamamen kesiyordu; o yol çok yavaş sayıldı. ';return r;}}
-    r=legs({...P,traffic:TRsoft,noRestr:true});if(r){note='Rota ancak haritadaki bir dönüş yasağı yok sayılarak bulunabildi; dönüşlerde tabelalara dikkat et. ';return r;}
+    const x=reattach(TR?{...P,traffic:TRsoft}:P);if(x){ns=x.N;note=moved(ns);return x.r;}
     return null;};
   const SF=sigFactors(G,peak);
   // bütün karakterler bir seferde (yol ağı ve trafik ortak; ek hesap telefonda, kota harcamaz)
   const PK=PKEYS.slice();if(S.prof==='ozel')PK.push('ozel');
   const raw={};for(const p of PK){const r=robust({...paramsFor(p,peak),traffic:TR,sigF:SF});if(r)raw[p]={r,T:stats(G,r.path,peak,TR).T};}
-  if(!raw[S.prof])throw new Error('Rota bulunamadı. Başlangıç ya da varışı ana yola daha yakın bir noktaya taşıyıp tekrar dene.');
+  if(!raw[S.prof])throw new Error('Tek yön ve dönüş yasaklarına uyan bir rota bulunamadı. Başlangıç ya da varışı biraz kaydırıp (ör. ana yola daha yakın) tekrar dene.');
   const f=x=>x[0].toFixed(6)+','+x[1].toFixed(6),o=points[0],d=points[last];
   const gurl=w=>'https://www.google.com/maps/dir/?api=1&travelmode=driving&origin='+f([o.lat,o.lon])+'&destination='+f([d.lat,d.lon])+(w.length?'&waypoints='+encodeURIComponent(w.map(f).join('|')):'');
   const R={G,srcs:S2,errs,peak,elev,raw,cache:{},bucket:bucketOf(new Date()),t0:Date.now(),key:ptsKey(points),
