@@ -73,7 +73,6 @@ OpenStreetMap'te bir sokak yanlışlıkla çift yön girilmiş olabilir. Bu yüz
 ### Google, Apple ve Yandex ile birlikte çalışma
 - **Link içe aktarma:** Google Haritalar, Apple Haritalar ya da Yandex linkini yapıştır; başlangıç, varış ve duraklar okunur.
 - **Navigasyonda aç:** Hesaplanan rota en fazla 9 ara noktayla sabitlenip Google, Apple ya da Yandex'e aktarılır. Noktalar önce dönüşlere konur ki uygulama kendi kafasına göre yol çizmesin.
-- **GPX dışa aktarma.**
 
 ### Senden öğrenir
 - **Işık beklemeleri:** Her ışıkta gerçekte kaç saniye beklediğin, gün ve saat dilimine göre ölçülür. Hafta içi sabah, gündüz, akşam, gece ve hafta sonu ayrı tutulur.
@@ -155,7 +154,7 @@ Konum/adres ──► Yol ağı (OpenStreetMap, Overpass)
                                  │
                  Karar: iki kaynakta da ≥ eşik mi?
                                  │
-           Sür · Google/Apple/Yandex'te aç (9 nokta) · GPX
+           Sür · Google/Apple/Yandex'te aç (9 nokta)
 ```
 
 - **Maliyetler saniye cinsindendir:** seyahat süresi, ışık beklemesi, dönüş süresi, ana cadde tercihi, yol yüzeyi ve eğim. Tercih cezaları seyahat süresine oran olarak eklenir, yani yolun uzunluğuyla orantılıdır.

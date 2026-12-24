@@ -287,7 +287,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button class="res rp" role="radio" data-r="A"><span class="tag"><span id="aTag">Ara sokak</span><em id="recA" hidden>Önerilen</em></span><b class="num"><span id="aN">0</span><small> dk</small></b><span class="meta" id="aM"></span></button>
 <button class="res rp" role="radio" data-r="B"><span class="tag">Standart<em id="recB" hidden>Önerilen</em></span><b class="num"><span id="bN">0</span><small> dk</small></b><span class="meta" id="bM"></span></button>
 </div>
-<p class="pickhint" style="--i:1">Kartlara dokunarak rotayı değiştirebilirsin; Sür, navigasyon butonları ve GPX seçili rotayı kullanır.</p>
+<p class="pickhint" style="--i:1">Kartlara dokunarak rotayı değiştirebilirsin; Sür ve navigasyon butonları seçili rotayı kullanır.</p>
 <style>.qnote{margin:-2px 4px 14px;font-size:13px;line-height:1.45;color:var(--mut)}.qnote b{color:var(--ink);font-weight:600}.qnote .lv{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--field);font-weight:600;color:var(--ink);font-size:12px}</style>
 <p id="qNote" class="qnote" style="--i:1"></p>
 <button id="drive" class="btn primary big rp" style="--i:2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4 3.9 10.2c-.9.4-.8 1.7.2 1.9l6.6 1.2 1.2 6.6c.2 1 1.5 1.1 1.9.2l6.8-16.7z"/></svg><span id="driveL">Sür · sesli yönlendirme</span></button>
@@ -299,10 +299,7 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 </div>
 <p id="navFit" class="sm" style="--i:3;margin:8px 4px 0"></p>
 <div id="parts" class="parts" style="--i:3"></div>
-<div class="grid2" style="--i:4">
-<button id="showMap" class="btn secondary rp">Haritada gör</button>
-<button id="gpx" class="btn secondary rp">GPX indir</button>
-</div>
+<button id="showMap" class="btn secondary rp" style="--i:4">Haritada gör</button>
 <p class="note" id="gNote" style="--i:4"></p>
 <details class="card" style="--i:5"><summary>Adım adım talimatlar</summary><ol id="stepList" class="steplist"></ol></details>
 </section>
@@ -1332,10 +1329,6 @@ function matchFor(G,path,P,idx){
   return tot?Math.min(1,ok/tot):1;
 }
 
-function toGpx(pts,name){
-  const esc=s=>String(s).replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&apos;'}[c]));
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<gpx version="1.1" creator="Ara Sokak Rota" xmlns="http://www.topografix.com/GPX/1/1">\n<metadata><name>${esc(name)}</name></metadata>\n<trk><name>${esc(name)}</name><trkseg>\n${pts.map(p=>`<trkpt lat="${p[0].toFixed(6)}" lon="${p[1].toFixed(6)}"/>`).join('\n')}\n</trkseg></trk>\n</gpx>\n`;
-}
 //</engine>
 </script>
 <script>
@@ -2027,10 +2020,6 @@ $('gpaste').addEventListener('click',async()=>{
 });
 {const m=location.href.match(/[?&]g=(.*)$/);if(m){let g=m[1];if(/^https?%3A/i.test(g)){try{g=decodeURIComponent(g);}catch(e){}}
   try{history.replaceState(null,'',location.pathname);}catch(e){}importLink(g);}}
-$('gpx').addEventListener('click',()=>{
-  if(!S.res)return;const blob=new Blob([toGpx(S.res[S.sel].pts,S.sel==='A'?(PROF[S.res.prof]||PROF.ara).tag+' rotası':'Standart rota')],{type:'application/gpx+xml'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='ara-sokak-rota.gpx';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},2000);
-});
 
 // ---------- sesli sürüş ----------
 let voice=null;
@@ -2679,11 +2668,17 @@ const nrm3=v=>{const n=Math.hypot(...v)||1;return v.map(x=>x/n);};
 const CAL={on:false};
 const dot3=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
 function sensReset(why){if(S.nav&&S.nav.dg)S.nav.dg.resets++;Object.assign(SEN,{fw:null,fwS:[0,0,0],fwN:0,yS:0,yV:0,yW:[],yAx:null,yU:1,yAc:null,yBad:0,man:false,acc:0,turn:0,cmpOff:null,cmpD:[],cmpOK:false,gRef:null,unst:0,restored:false,fwBad:0});
-  try{localStorage.removeItem('as_senCal');}catch(e){}SEN.state='cal';senShow(why);}
+  SEN.rHold=0;SEN.state='cal';senShow(why);}          // kayıtlı duruş silinmez: telefon aynı açıyla geri konunca geri gelir
 // öğrenilen duruşu sakla: uygulama yeniden açılınca telefon aynı yerde duruyorsa baştan öğrenmeye gerek yok
-function senSave(){if(!SEN.gRef||!(SEN.fw||SEN.yS))return;store.set('senCal',{g:SEN.gRef,fw:SEN.fw,yS:SEN.yS,yAx:SEN.yAx,yU:SEN.yU,man:!!SEN.man,cmpOff:SEN.cmpOff,cmpOK:SEN.cmpOK,t:Date.now()});}
-function senRestore(gu){SEN.rTried=true;const c=store.get('senCal',null);if(!c||!c.g)return;
-  const cs=dot3(gu,c.g);if(cs<Math.cos(12*Math.PI/180))return;            // telefon başka açıda: yeniden öğren
+// en fazla 3 farklı duruş saklanır (ör. şarj yuvası, başka bir tutucu); her biri yerçekimi yönüyle tanınır
+const senCals=()=>{const c=store.get('senCal',null);return !c?[]:Array.isArray(c)?c.filter(x=>x&&x.g):c.g?[c]:[];};
+const calNear=(L,g)=>L.findIndex(c=>dot3(g,c.g)>=Math.cos(12*Math.PI/180));
+function senSave(){if(!SEN.gRef||!(SEN.fw||SEN.yS))return;
+  const n={g:SEN.gRef,fw:SEN.fw,yS:SEN.yS,yAx:SEN.yAx,yU:SEN.yU,man:!!SEN.man,cmpOff:SEN.cmpOff,cmpOK:SEN.cmpOK,t:Date.now()};
+  const L=senCals(),i=calNear(L,SEN.gRef),full=c=>!!(c.fw&&(c.yAx||c.yS));
+  if(i>=0){if(full(L[i])&&!full(n))return;L.splice(i,1);}        // aynı duruşun tam kaydını yarım öğrenmeyle bozma
+  L.unshift(n);store.set('senCal',L.slice(0,3));}
+function senRestore(gu){SEN.rTried=true;const L=senCals(),i=calNear(L,gu);if(i<0)return;const c=L[i];
   const yAx=c.yAx||(c.yS?c.g.map(v=>v*c.yS):null);     // eski kayıt: eksen yerçekimi yönüydü
   Object.assign(SEN,{gRef:gu.slice(),fw:c.fw||null,yAx,yU:c.yU||1,yS:yAx?1:0,yV:yAx?2:0,man:!!c.man,cmpOff:c.cmpOff,cmpOK:!!c.cmpOK,restored:true,fwBad:0,yBad:0});
   if(SEN.fw&&SEN.yS)SEN.state='ok';if(S.nav&&S.nav.dg)S.nav.dg.restored=true;senShow();}
@@ -2715,6 +2710,9 @@ function onMotion(e){
   if(CAL.on)calMotion(gu,om,dt,now);
   // tutucudan alındı mı: telefonun kendi eğilmesi (aracın dönüşü hariç) kısa sürede 25°'yi geçerse; jiroskop yoksa yerçekimi yönü değişiminden
   if(!SEN.rTried&&SEN.evN>30)senRestore(gu);
+  // öğrenilmiş duruş yokken telefon 2 sn sabit ve kayıtlı bir açıdaysa (yuvaya geri kondu) kaydı geri yükle
+  else if(SEN.rTried&&!SEN.gRef&&!CAL.on){const st=SEN.gF&&dot3(gu,nrm3(SEN.gF))>Math.cos(3*Math.PI/180);
+    SEN.rHold=st?(SEN.rHold||0)+dt:0;if(SEN.rHold>2){SEN.rHold=0;senRestore(gu);}}
   if(SEN.gRef&&!CAL.on){const cs=dot3(gu,SEN.gRef),lim=Math.cos((fused?20:30)*Math.PI/180);
     if(cs<lim){SEN.unst+=dt;if(SEN.unst>(fused?1.5:3))sensReset('Telefon yerinden oynadı · yeniden öğreniliyor');}else SEN.unst=0;}
   else SEN.unst=0;
