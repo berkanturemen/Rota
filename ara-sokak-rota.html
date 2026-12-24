@@ -137,7 +137,7 @@ h1{font-size:34px;line-height:1.05;font-weight:700;letter-spacing:-.02em;margin:
 .srow label,.srow span{font-size:17px}
 .srow output{font-weight:600;color:var(--bordInk);font-variant-numeric:tabular-nums}
 #senBox .srow>span{flex:none}#senBox .srow output{text-align:right;min-width:0}
-#calBtn{margin-top:10px}
+#calBtn{margin:10px 0 16px}
 #calBox{margin:12px 0 16px;padding:16px;border-radius:16px;background:var(--khakiSoft)}
 #calBox .calNo{display:flex;gap:6px;margin-bottom:10px}
 #calBox .calNo i{flex:1;height:4px;border-radius:2px;background:color-mix(in srgb,var(--khaki) 25%,transparent)}
@@ -180,11 +180,11 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 .manual summary::-webkit-details-marker{display:none}
 </style>
 <section class="card" aria-label="Ayarlar">
-<div class="srow"><span id="profL">Rota karakteri</span><output id="profV"></output></div>
+<div class="srow"><span class="sw"><span id="profL">Rota karakteri</span><button type="button" class="ib" data-ik="profD inf-prof" data-t="Rota karakteri" aria-label="Rota karakteri hakkında bilgi">i</button></span><output id="profV"></output></div>
 <div class="profs" role="radiogroup" aria-labelledby="profL">
 <button role="radio" data-prof="hiz">Hızlı</button><button role="radio" data-prof="denge">Dengeli</button><button role="radio" data-prof="ara">Ara sokak</button><button role="radio" data-prof="konfor">Konforlu</button>
 </div>
-<p id="profD"></p>
+<p id="profD" class="ip"></p>
 <details class="manual" id="manual"><summary>Ayrıntılı ayarlar</summary>
 <div class="srow"><label for="sig">Trafik ışığından kaçınma</label><output id="sigV"></output></div>
 <input id="sig" type="range" min="0" max="120" step="5" value="50">
@@ -197,10 +197,10 @@ input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;bac
 <div class="srow"><span id="peakL">Pik saat</span></div>
 <div class="seg" role="radiogroup" aria-labelledby="peakL"><span class="thumb"></span><button role="radio" data-m="auto">Otomatik</button><button role="radio" data-m="on">Açık</button><button role="radio" data-m="off">Kapalı</button></div>
 <div class="sep" style="margin-left:0"></div>
-<div class="srow"><span id="thrL">Önermek için eşik</span><output id="thrV"></output></div>
+<div class="srow"><span class="sw"><span id="thrL">Önermek için eşik</span><button type="button" class="ib" data-ik="inf-karar" data-t="Önermek için eşik" aria-label="Önermek için eşik hakkında bilgi">i</button></span><output id="thrV"></output></div>
 <div class="seg" style="--n:4" role="radiogroup" aria-labelledby="thrL"><span class="thumb"></span><button role="radio" data-g="1">1 dk</button><button role="radio" data-g="2">2 dk</button><button role="radio" data-g="3">3 dk</button><button role="radio" data-g="5">5 dk</button></div>
 <div class="sep" style="margin-left:0"></div>
-<div class="srow" style="padding-bottom:14px"><label for="live">Canlı trafik<small id="ttHint"></small></label><input id="live" type="checkbox" class="switch" role="switch"></div>
+<div class="srow" style="padding-bottom:14px"><span class="lw"><label for="live">Canlı trafik<small id="ttHint"></small></label><button type="button" class="ib" data-ik="inf-canli" data-t="Canlı trafik" aria-label="Canlı trafik hakkında bilgi">i</button></span><input id="live" type="checkbox" class="switch" role="switch"></div>
 </section>
 
 <style>
@@ -282,14 +282,14 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 .list .btn{margin:0 0 10px}
 </style>
 <section id="out" class="out" hidden>
-<div id="verdict" class="verdict" style="--i:0"><div class="vt" id="vT"></div><div class="vs" id="vS"></div><div class="src" id="vSrc"></div></div>
+<div id="verdict" class="verdict" style="--i:0"><button type="button" class="ib vib" data-ik="inf-pick qNote navFit inf-nav gNote" data-t="Bu sonuç hakkında" aria-label="Bu sonuç hakkında hakkında bilgi">i</button><div class="vt" id="vT"></div><div class="vs" id="vS"></div><div class="src" id="vSrc"></div></div>
 <div class="res2" style="--i:1;margin-bottom:8px" role="radiogroup" aria-label="Rota seçimi">
 <button class="res rp" role="radio" data-r="A"><span class="tag"><span id="aTag">Ara sokak</span><em id="recA" hidden>Önerilen</em></span><b class="num"><span id="aN">0</span><small> dk</small></b><span class="meta" id="aM"></span></button>
 <button class="res rp" role="radio" data-r="B"><span class="tag">Standart<em id="recB" hidden>Önerilen</em></span><b class="num"><span id="bN">0</span><small> dk</small></b><span class="meta" id="bM"></span></button>
 </div>
-<p class="pickhint" style="--i:1">Kartlara dokunarak rotayı değiştirebilirsin; Sür ve navigasyon butonları seçili rotayı kullanır.</p>
+<p class="pickhint ip" id="inf-pick" style="--i:1">Kartlara dokunarak rotayı değiştirebilirsin; Sür ve navigasyon butonları seçili rotayı kullanır.</p>
 <style>.qnote{margin:-2px 4px 14px;font-size:13px;line-height:1.45;color:var(--mut)}.qnote b{color:var(--ink);font-weight:600}.qnote .lv{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--field);font-weight:600;color:var(--ink);font-size:12px}</style>
-<p id="qNote" class="qnote" style="--i:1"></p>
+<p id="qNote" class="qnote ip" style="--i:1"></p>
 <button id="drive" class="btn primary big rp" style="--i:2"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 3.4 3.9 10.2c-.9.4-.8 1.7.2 1.9l6.6 1.2 1.2 6.6c.2 1 1.5 1.1 1.9.2l6.8-16.7z"/></svg><span id="driveL">Sür · sesli yönlendirme</span></button>
 <p class="navl" style="--i:3">Navigasyonda aç</p>
 <div class="grid3" style="--i:3">
@@ -297,18 +297,18 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button class="btn secondary rp" data-app="apple">Apple</button>
 <button class="btn secondary rp" data-app="yandex">Yandex</button>
 </div>
-<p id="navFit" class="sm" style="--i:3;margin:8px 4px 0"></p>
+<p id="navFit" class="sm ip" style="--i:3;margin:8px 4px 0"></p>
 <div id="parts" class="parts" style="--i:3"></div>
 <button id="showMap" class="btn secondary rp" style="--i:4">Haritada gör</button>
-<p class="note" id="gNote" style="--i:4"></p>
+<p class="note ip" id="gNote" style="--i:4"></p>
 <details class="card" style="--i:5"><summary>Adım adım talimatlar</summary><ol id="stepList" class="steplist"></ol></details>
 </section>
 </div>
 <div id="tabSet" class="tab" hidden>
 <header class="top"><div><h1>Ayarlar</h1><p class="sub">Anahtarlar, veri, geçmiş ve araç bilgileri.</p></div></header>
 
-<details class="card" id="ttBox"><summary>Canlı trafik anahtarları</summary>
-<p>İki bağımsız kaynak kullanılır. İkisi de girilirse ara sokak rotası ancak iki kaynağa göre de kazandırıyorsa önerilir. Anahtarlar sadece bu telefonda saklanır.</p>
+<details class="card" id="ttBox"><summary><span class="sw">Canlı trafik anahtarları<button type="button" class="ib" data-ik="inf-tt inf-yon" data-t="Canlı trafik anahtarları" aria-label="Canlı trafik anahtarları hakkında bilgi">i</button></span></summary>
+<p class="ip" id="inf-tt">İki bağımsız kaynak kullanılır. İkisi de girilirse ara sokak rotası ancak iki kaynağa göre de kazandırıyorsa önerilir. Anahtarlar sadece bu telefonda saklanır.</p>
 <p class="lbl2">TomTom · my.tomtom.com/keys</p>
 <div class="kf"><input id="ttKey" type="text" placeholder="TomTom API anahtarı" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="ttSave" class="btn primary rp">Kaydet</button></div>
 <p id="ttS" class="sm"></p>
@@ -316,8 +316,8 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <div class="kf"><input id="mbKey" type="text" placeholder="Mapbox token (pk. ile başlar)" autocomplete="off" autocapitalize="off" spellcheck="false"><button id="mbSave" class="btn primary rp">Kaydet</button></div>
 <p id="mbS" class="sm"></p>
 </details>
-<details class="card list"><summary>Şehir verisi</summary>
-<p>Bursa merkezinin yol ve ışık verisini telefona kaydeder; bu alandaki rotalar beklemeden hesaplanır. 1–3 dakika sürer, 30–60 MB veri harcar. Wi-Fi'de yap.</p>
+<details class="card list"><summary><span class="sw">Şehir verisi<button type="button" class="ib" data-ik="inf-dl" data-t="Şehir verisi" aria-label="Şehir verisi hakkında bilgi">i</button></span></summary>
+<p class="ip" id="inf-dl">Bursa merkezinin yol ve ışık verisini telefona kaydeder; bu alandaki rotalar beklemeden hesaplanır. 1–3 dakika sürer, 30–60 MB veri harcar. Wi-Fi'de yap.</p>
 <button id="dl" class="btn secondary rp">Bursa merkezini indir</button>
 <p id="dlS" class="sm"></p>
 </details>
@@ -347,13 +347,14 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 .cform label.chk input{width:22px;height:22px;min-height:0;accent-color:var(--bord);flex:none}
 .cform label.chk .u{color:var(--mut)}
 </style>
-<details class="card list" id="histBox"><summary>Sürüş geçmişi</summary>
+<details class="card list" id="histBox"><summary><span class="sw">Sürüş geçmişi<button type="button" class="ib" data-ik="inf-gecmis inf-bak" data-t="Sürüş geçmişi" aria-label="Sürüş geçmişi hakkında bilgi">i</button></span></summary>
 <div id="histOut"></div>
 <div id="histTools" class="histtools" hidden><button id="histJson" class="btn secondary rp">Yedek al (JSON)</button><button id="histCsv" class="btn secondary rp">CSV indir</button><button id="histDel" class="btn danger rp">Geçmişi sil</button></div>
 <div class="histtools"><button id="histImp" class="btn secondary rp" style="grid-column:1/-1">Yedeği geri yükle</button><input id="histFile" type="file" accept=".json,application/json" hidden></div>
-<p class="sm" id="impS">Yedek; sürüş geçmişini, öğrenilen ışıkları ve hızları, kayıtlı yerleri, harita düzeltmelerini, araç bilgilerini ve rota ayarlarını içerir. Güvenlik için trafik anahtarları yedeğe yazılmaz; onları ayrıca not et.</p>
+<p class="sm" id="impS"></p>
+<p class="ip" id="inf-bak">Yedek; sürüş geçmişini, öğrenilen ışıkları ve hızları, kayıtlı yerleri, harita düzeltmelerini, araç bilgilerini ve rota ayarlarını içerir. Güvenlik için trafik anahtarları yedeğe yazılmaz; onları ayrıca not et.</p>
 </details>
-<details class="card list" id="carBox"><summary>Araç ve yakıt</summary>
+<details class="card list" id="carBox"><summary><span class="sw">Araç ve yakıt<button type="button" class="ib" data-ik="inf-car" data-t="Araç ve yakıt" aria-label="Araç ve yakıt hakkında bilgi">i</button></span></summary>
 <div class="cform">
 <label>Marka<input id="car_brand" autocomplete="off" maxlength="30"></label>
 <label>Model<input id="car_model" autocomplete="off" maxlength="30"></label>
@@ -364,15 +365,16 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <label>Yakıt fiyatı <span class="u" id="priceU">₺/L</span><input id="car_price" inputmode="decimal" placeholder="ör. 48"></label>
 <label class="full chk"><input type="checkbox" id="car_auto"> Fiyatı otomatik güncelle <span class="u" id="autoS"></span></label>
 </div>
-<p id="carS" class="sm">Yakıt, gidilen mesafe ve buraya yazdığın ortalama tüketimle tahmin edilir; gerçek tüketim ölçülmez. Otomatik fiyat, Petrol Ofisi'nin il fiyat listesinden (açık kaynak Depo Dolu projesi aracılığıyla) günde birkaç kez alınır; istasyondaki fiyat birkaç kuruş farklı olabilir. Fiyatı elle yazarsan otomatik güncelleme kapanır.</p>
+<p id="carS" class="sm"></p>
+<p class="ip" id="inf-car">Yakıt, gidilen mesafe ve buraya yazdığın ortalama tüketimle tahmin edilir; gerçek tüketim ölçülmez. Otomatik fiyat, Petrol Ofisi'nin il fiyat listesinden (açık kaynak Depo Dolu projesi aracılığıyla) günde birkaç kez alınır; istasyondaki fiyat birkaç kuruş farklı olabilir. Fiyatı elle yazarsan otomatik güncelleme kapanır.</p>
 </details>
-<details class="card list" id="senBox"><summary>Hareket sensörleri</summary>
-<p class="sm">Telefon araçta tutucuda sabit dururken ivmeölçer, jiroskop ve pusula kullanılır: imleç hızlıyken geride kalmaz ve dönüşü kavşakta anında gösterir, kasis ve çukurlar işaretlenir, dururken ok doğru yönü gösterir. Telefonun araca göre nasıl durduğu ilk birkaç dakikada kendiliğinden öğrenilir; tutucudan alınınca fark edilir ve yeniden öğrenilir. Veriler sadece bu telefonda tutulur.</p>
+<details class="card list" id="senBox"><summary><span class="sw">Hareket sensörleri<button type="button" class="ib" data-ik="inf-sen calHint" data-t="Hareket sensörleri" aria-label="Hareket sensörleri hakkında bilgi">i</button></span></summary>
+<p class="ip" id="inf-sen">Telefon araçta tutucuda sabit dururken ivmeölçer, jiroskop ve pusula kullanılır: imleç hızlıyken geride kalmaz ve dönüşü kavşakta anında gösterir, kasis ve çukurlar işaretlenir, dururken ok doğru yönü gösterir. Telefonun araca göre nasıl durduğu ilk birkaç dakikada kendiliğinden öğrenilir; tutucudan alınınca fark edilir; aynı açıyla geri konunca kayıtlı ayar geri gelir, başka açıyla konarsa yeniden öğrenilir (en fazla 3 farklı duruş saklanır). Veriler sadece bu telefonda tutulur.</p>
 <div class="srow"><span>Durum</span><output id="senV">Kapalı</output></div>
 <div class="srow"><label for="stripOn">Sürüşte alttaki durum şeridi<small>GPS, sensör ve trafik verisinin gelip gelmediğini gösterir</small></label><input id="stripOn" type="checkbox" class="switch" role="switch"></div>
 <button id="senBtn" class="btn secondary rp">Hareket sensörüne izin ver</button>
 <button id="calBtn" class="btn secondary rp">Elle kalibre et</button>
-<p class="sm" id="calHint">Araç park halindeyken, 15 saniye. Telefon tutucuda başka açıyla konmadıkça bir daha gerekmez.</p>
+<p class="ip" id="calHint">Elle kalibrasyon: araç park halindeyken, 15 saniye. Telefon tutucuda başka açıyla konmadıkça bir daha gerekmez.</p>
 <div id="calBox" hidden>
 <div class="calNo"><i data-cs="1"></i><i data-cs="2"></i><i data-cs="3"></i></div>
 <p id="calTx"></p>
@@ -381,32 +383,59 @@ details.card p{color:var(--mut);font-size:15px;margin:0 0 12px}
 <button id="calX" class="btn danger rp">Vazgeç</button>
 </div>
 </details>
-<details class="card list" id="learnBox"><summary>Sürüşlerinden öğrenilenler</summary>
+<details class="card list" id="learnBox"><summary><span class="sw">Sürüşlerinden öğrenilenler<button type="button" class="ib" data-ik="inf-ogr1 inf-ogr2" data-t="Sürüşlerinden öğrenilenler" aria-label="Sürüşlerinden öğrenilenler hakkında bilgi">i</button></span></summary>
 <div id="learnOut"></div>
 <button id="learnReset" class="btn danger rp" hidden>Öğrenilenleri sıfırla</button>
 </details>
-<details class="card"><summary>Nasıl çalışır</summary>
-<p>Yol ağı ve trafik ışıkları OpenStreetMap'ten gelir. Her ışığa seçtiğin kadar saniye ceza, ana caddelere ek maliyet verilir; aynı kavşaktaki ışıklar tek ışık sayılır.</p>
-<p>Canlı trafik açıksa yolların anlık hızı TomTom ve Mapbox'tan ayrı ayrı alınır; rota iki kaynağın ortalamasıyla çizilir, kapalı yollar rotaya girmez. Ara sokaklarda genelde trafik verisi yoktur; oralarda pik saat varsayımı kullanılır.</p>
-<p>Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına bekleme eklenir: başta ortalama 28 sn (pik saatte 45 sn), "Sür"ü kullandıkça senin ölçtüğün gerçek beklemeler. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
-<p>Google Haritalar, Apple Haritalar ya da Yandex linki yapıştırırsan başlangıç, ara duraklar ve varış oradan alınır. Kısa linkleri en pratik "Ara Sokak" kestirmesi açar; kestirmesiz kullanımda kısa link önce Safari'de açılıp uzun hali kopyalanmalı.</p><p>Navigasyon butonları seçili rotayı ara noktalarla Google, Apple ya da Yandex'e gönderir. Bu uygulamalar ara noktaları durak olarak görür ve aralarda kendi yolunu seçebilir; rotaya birebir uymak için "Sür"ü kullan. Apple linki iOS 18.4 ve sonrasını ister.</p>
-<p>Sürüşlerinden öğrenilenler: her sokak parçasını gerçekte kaç saniyede geçtiğin (ışık beklemesi hariç) gün ve saat dilimine göre kaydedilir; bir parça en az 3 kez geçilince rota ve varış süresi hesabına girer. Hareket sensörü açıksa sarsıntı olan yerler işaretlenir; aynı yerde iki ayrı günde sarsıntı olursa kasis olarak kaydedilir, haritada turuncu simgeyle görünür ve Konforlu karakter oradan kaçınır.</p>
-<p>Rota karakteri: "Rota hesapla" bütün karakterleri birlikte hesaplar; her düğmede süresi yazar, dokununca o rota anında gösterilir. Hızlı sadece süreye bakar; ana caddeden gider, bir sokak arası gerçekten zaman kazandırıyorsa oraya girer. Ara sokak ışıklardan ve ana caddelerden kaçınır. Dengeli süre, ışık ve yol konforu arasında orta yolu seçer. Konforlu dik yokuşlardan ve bozuk yüzeyli yollardan (ör. Arnavut kaldırımı) kaçınır; standart rotadan eşik kadar uzun sürse de önerilir. "Ayrıntılı ayarlar"dan ışık ve ana cadde tercihlerini değiştirebilirsin. Yüzey ve hız sınırı OpenStreetMap'ten okunur; bilgi girilmemiş yollar bozuk sayılmaz. Tek yön, giriş yasağı ve dönüş yasakları hiçbir ayarla esnetilmez.</p>
-<p>Eğim: OpenStreetMap'te eğim girilmemiş yolların eğimi, uydu ölçümlü açık arazi yükseklik verisinden (AWS Terrain Tiles, SRTM tabanlı; erişilemezse Mapbox Terrain-RGB) hesaplanır. Anahtar gerekmez; inen veriler telefonda saklanır, aynı bölge bir daha indirilmez. Çözünürlük yaklaşık 30 m olduğu için kısa sokaklarda eğim birkaç puan sapabilir; bu yüzden %5'in altındaki eğimler cezalandırılmaz.</p>
-<p>Öğrenme: "Sür" ile gittiğin her yolda, her ışıkta gerçekte kaç saniye durduğun ve yol türlerindeki gerçek hızın gün ve saat dilimine göre (hafta içi sabah, gündüz, akşam, gece, hafta sonu) kaydedilir. Zayıf GPS'li, kesintili ya da 4 dakikayı aşan duruşlar ölçüme katılmaz. Bir ışık en az 2 kez ölçülünce kendi süresi, bir dilimde toplam 8 ölçümden sonra o dilimin genel ortalaman kullanılır; her ışığın ölçüm sayısı ve tutarlılığına göre güven düzeyi gösterilir. Uzun bekleten ışıklardan rota daha çok kaçar. Sürerken aynı ara sokaktan defalarca çıkarsan o sokak hafifçe daha az tercih edilir; seçtiğin profil ve ayarlar kendiliğinden değiştirilmez.</p>
-<p>Sürüş geçmişi: her sürüşün sonunda süre, mesafe, ortalama ve en yüksek hız, ışıklarda bekleme, ana cadde ve ara sokak payı, tahmin–gerçek karşılaştırması ve (araç bilgisi girildiyse) tahmini yakıt raporlanır. Kayıtlar telefonda (IndexedDB) tutulur, hiçbir yere gönderilmez; "Sürüş geçmişi"nden JSON ya da CSV olarak indirebilir, tek tek ya da tümüyle silebilirsin.</p>
-<p>Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
-<p>Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
-<p>Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
-<p>Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Alttaki ince şerit GPS, sensör ve trafik verisinin gelip gelmediğini gösterir (yeşil geliyor, sarı gecikiyor ya da öğreniliyor, kırmızı gelmiyor, gri kapalı); dokununca ayrıntısı açılır. İmleç, GPS'in yaklaşık 0,6 saniyelik gecikmesini hıza göre telafi eder; hareket sensörüne izin verdiysen frende ve gazda ivmeölçerle anında yavaşlar ya da hızlanır, dönüşü jiroskopla kavşakta görür. Rota haki çizilir; canlı trafik açıksa yavaş kısımlar sarı, sıkışık kısımlar kırmızı görünür ve trafik 3 dakikada bir tazelenir. Daha hızlı bir yol çıkarsa sesli olarak sorulur; cevap vermezsen mevcut rotada devam edersin. Dönüşe yaklaşınca sağ üstte kavşağın hareketli çizimi çıkar. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
-<p>Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
-<p>Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
-<p>Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
-<p>Işık düzeltme: haritada "Düzelt"e bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
+<details class="card" id="howBox"><summary>Nasıl çalışır</summary>
+<div class="irows"><button type="button" class="irow" data-ik="inf-yol inf-isik" data-t="Yol ağı ve trafik ışıkları">Yol ağı ve trafik ışıkları<span>›</span></button><button type="button" class="irow" data-ik="inf-link" data-t="Harita linkinden rota">Harita linkinden rota<span>›</span></button><button type="button" class="irow" data-ik="inf-nav" data-t="Google, Apple, Yandex’e gönderme">Google, Apple, Yandex’e gönderme<span>›</span></button><button type="button" class="irow" data-ik="inf-gost inf-ustbar inf-3b" data-t="Sür ekranı">Sür ekranı<span>›</span></button><button type="button" class="irow" data-ik="inf-isikfix inf-yolfix inf-girilmez" data-t="Düzeltmeler: ışık, yön, girilmez">Düzeltmeler: ışık, yön, girilmez<span>›</span></button><button type="button" class="irow" data-ik="inf-egim" data-t="Eğim ve yol yüzeyi">Eğim ve yol yüzeyi<span>›</span></button></div>
+<p class="ip" id="inf-yol">Yol ağı ve trafik ışıkları OpenStreetMap'ten gelir. Her ışığa seçtiğin kadar saniye ceza, ana caddelere ek maliyet verilir; aynı kavşaktaki ışıklar tek ışık sayılır.</p>
+<p class="ip" id="inf-canli">Canlı trafik açıksa yolların anlık hızı TomTom ve Mapbox'tan ayrı ayrı alınır; rota iki kaynağın ortalamasıyla çizilir, kapalı yollar rotaya girmez. Ara sokaklarda genelde trafik verisi yoktur; oralarda pik saat varsayımı kullanılır.</p>
+<p class="ip" id="inf-karar">Karar dakikaya göre verilir: iki rotanın süresi her kaynakla ayrı hesaplanır. Ara sokak rotası ancak her kaynağa göre seçtiğin süre kadar (ör. 2 dk) kazandırıyorsa önerilir; kaynaklar çelişirse ya da kazanç yetmezse standart rota önerilir. Süreye ışık başına bekleme eklenir: başta ortalama 28 sn (pik saatte 45 sn), "Sür"ü kullandıkça senin ölçtüğün gerçek beklemeler. Işık başına ceza ayarı ise sadece ara sokak rotasının nasıl çizileceğini belirler, süre hesabına girmez.</p>
+<p class="ip" id="inf-link">Google Haritalar, Apple Haritalar ya da Yandex linki yapıştırırsan başlangıç, ara duraklar ve varış oradan alınır. Kısa linkleri en pratik "Ara Sokak" kestirmesi açar; kestirmesiz kullanımda kısa link önce Safari'de açılıp uzun hali kopyalanmalı.</p>
+<p class="ip" id="inf-nav">Navigasyon butonları seçili rotayı ara noktalarla Google, Apple ya da Yandex'e gönderir. Bu uygulamalar ara noktaları durak olarak görür ve aralarda kendi yolunu seçebilir; rotaya birebir uymak için "Sür"ü kullan. Apple linki iOS 18.4 ve sonrasını ister.</p>
+<p class="ip" id="inf-ogr1">Sürüşlerinden öğrenilenler: her sokak parçasını gerçekte kaç saniyede geçtiğin (ışık beklemesi hariç) gün ve saat dilimine göre kaydedilir; bir parça en az 3 kez geçilince rota ve varış süresi hesabına girer. Hareket sensörü açıksa sarsıntı olan yerler işaretlenir; aynı yerde iki ayrı günde sarsıntı olursa kasis olarak kaydedilir, haritada turuncu simgeyle görünür ve Konforlu karakter oradan kaçınır.</p>
+<p class="ip" id="inf-prof">Rota karakteri: "Rota hesapla" bütün karakterleri birlikte hesaplar; her düğmede süresi yazar, dokununca o rota anında gösterilir. Hızlı sadece süreye bakar; ana caddeden gider, bir sokak arası gerçekten zaman kazandırıyorsa oraya girer. Ara sokak ışıklardan ve ana caddelerden kaçınır. Dengeli süre, ışık ve yol konforu arasında orta yolu seçer. Konforlu dik yokuşlardan ve bozuk yüzeyli yollardan (ör. Arnavut kaldırımı) kaçınır; standart rotadan eşik kadar uzun sürse de önerilir. "Ayrıntılı ayarlar"dan ışık ve ana cadde tercihlerini değiştirebilirsin. Yüzey ve hız sınırı OpenStreetMap'ten okunur; bilgi girilmemiş yollar bozuk sayılmaz. Tek yön, giriş yasağı ve dönüş yasakları hiçbir ayarla esnetilmez.</p>
+<p class="ip" id="inf-egim">Eğim: OpenStreetMap'te eğim girilmemiş yolların eğimi, uydu ölçümlü açık arazi yükseklik verisinden (AWS Terrain Tiles, SRTM tabanlı; erişilemezse Mapbox Terrain-RGB) hesaplanır. Anahtar gerekmez; inen veriler telefonda saklanır, aynı bölge bir daha indirilmez. Çözünürlük yaklaşık 30 m olduğu için kısa sokaklarda eğim birkaç puan sapabilir; bu yüzden %5'in altındaki eğimler cezalandırılmaz.</p>
+<p class="ip" id="inf-ogr2">Öğrenme: "Sür" ile gittiğin her yolda, her ışıkta gerçekte kaç saniye durduğun ve yol türlerindeki gerçek hızın gün ve saat dilimine göre (hafta içi sabah, gündüz, akşam, gece, hafta sonu) kaydedilir. Zayıf GPS'li, kesintili ya da 4 dakikayı aşan duruşlar ölçüme katılmaz. Bir ışık en az 2 kez ölçülünce kendi süresi, bir dilimde toplam 8 ölçümden sonra o dilimin genel ortalaman kullanılır; her ışığın ölçüm sayısı ve tutarlılığına göre güven düzeyi gösterilir. Uzun bekleten ışıklardan rota daha çok kaçar. Sürerken aynı ara sokaktan defalarca çıkarsan o sokak hafifçe daha az tercih edilir; seçtiğin profil ve ayarlar kendiliğinden değiştirilmez.</p>
+<p class="ip" id="inf-gecmis">Sürüş geçmişi: her sürüşün sonunda süre, mesafe, ortalama ve en yüksek hız, ışıklarda bekleme, ana cadde ve ara sokak payı, tahmin–gerçek karşılaştırması ve (araç bilgisi girildiyse) tahmini yakıt raporlanır. Kayıtlar telefonda (IndexedDB) tutulur, hiçbir yere gönderilmez; "Sürüş geçmişi"nden JSON ya da CSV olarak indirebilir, tek tek ya da tümüyle silebilirsin.</p>
+<p class="ip" id="inf-yolfix">Yol düzeltme: haritada "Düzelt"e, sonra "Yön / kapalı yol"a bas. Yanlış yönlendirildiğin sokağa dokun: her dokunuş sırayla "tek yön →", "tek yön ←", "kapalı" ve "düzeltme yok" arasında değişir; oklar girilebilen yönü gösterir. Uygulama o sokağı bir daha o yönde kullanmaz.</p>
+<p class="ip" id="inf-yon">Yön kontrolü: TomTom anahtarı girildiyse ara sokak rotası hesaplanınca TomTom'a gönderilir ve TomTom'un kendi haritasıyla aynı noktalardan geçmesi istenir. TomTom bir sokaktan geçemiyorsa (tek yön, kapalı yol) o sokak çıkarılıp rota yeniden hesaplanır. TomTom'un haritası OpenStreetMap'ten bağımsızdır; günde 2.500 ücretsiz istek hakkı vardır, bir rota 1–3 istek harcar.</p>
+<p class="ip" id="inf-gost">Sür ekranında soldaki gösterge hızını telefonun GPS'inden gösterir; konum doğruluğu zayıfsa ya da birkaç saniye konum gelmezse sayı yerine "—" yazar. Yanındaki hız sınırı sadece OpenStreetMap'te o yol için hız sınırı girilmişse görünür; harita verisidir, levhayı esas al. Altta tahmini varış saati, kalan süre ve mesafe ile tahminin güven düzeyi var: kalan yolun her parçası için ayrı hesaplanır (yol türü, ışıklar, canlı trafik, öğrenilen hızların), o anki hızın kalan yola uygulanmaz.</p>
+<p class="ip" id="inf-ustbar">Sür ekranında üst barda o anki hava ve sıcaklık (Open-Meteo, CC BY 4.0), yön barının altında tüm rotayı ve konumunu gösteren yarı saydam küçük bir harita (dokununca büyür) ve son bir dakikanın hızlanma (yeşil) ve yavaşlama (kırmızı) çizgisi var. Bir süredir sert hızlanmadan ve sert frenden uzak, makul hızda gidiyorsan çizginin köşesinde "Eko" yazar. İmleç senin konumunu saniyede bir gelen GPS'ten alır ama aradaki hareketi rota üzerinde akıcı şekilde canlandırır. Alttaki ince şerit GPS, sensör ve trafik verisinin gelip gelmediğini gösterir (yeşil geliyor, sarı gecikiyor ya da öğreniliyor, kırmızı gelmiyor, gri kapalı); dokununca ayrıntısı açılır. İmleç, GPS'in yaklaşık 0,6 saniyelik gecikmesini hıza göre telafi eder; hareket sensörüne izin verdiysen frende ve gazda ivmeölçerle anında yavaşlar ya da hızlanır, dönüşü jiroskopla kavşakta görür. Rota haki çizilir; canlı trafik açıksa yavaş kısımlar sarı, sıkışık kısımlar kırmızı görünür ve trafik 3 dakikada bir tazelenir. Daha hızlı bir yol çıkarsa sesli olarak sorulur; cevap vermezsen mevcut rotada devam edersin. Dönüşe yaklaşınca sağ üstte kavşağın hareketli çizimi çıkar. Harita hızına göre kendini ayarlar: hızlandıkça uzaklaşıp ileriyi gösterir, yavaşlayınca yaklaşır. Sürerken haritayı parmağınla kaydırıp yakınlaştırabilirsin; o sırada harita seni takip etmez, sağda çıkan bordo "Ortala" düğmesine dokununca konumuna döner ve takip yeniden başlar.</p>
+<p class="ip" id="inf-3b">Sür ekranı varsayılan olarak 3B açılır: harita gidiş yönüne döner, binalar yükseltilir. Sağdaki 2B/3B düğmesiyle değiştirirsin; 3B harita yüklenemezse 2B devam eder.</p>
+<p class="ip" id="inf-isik">Işıklar: OpenStreetMap'te ışığı girilmemiş büyük cadde kesişimleri "olası ışık" sayılır ve bekleme cezası ışık olma ihtimaliyle çarpılır (ihtimaller, Bursa'da ışığı girilmiş kavşakların oranına göre ayarlanır). Sürerken durduğunda ortada "Işıkta bekliyorum" düğmesi çıkar; basarsan önündeki kavşak ışık olarak kaydedilir. Bunu yapmasan da, ışığı bilinmeyen bir kavşakta iki farklı günde durursan orası kendiliğinden ışık kabul edilir; sürüş raporunda bu kavşaklar için "var / yok" diye de sorulur.</p>
+<p class="ip" id="inf-girilmez">Sür sırasında uygulama seni girilmez bir sokağa döndürmek isterse sağ alttaki "Girilmez"e bas: sıradaki dönüşteki sokak o yönde kapalı işaretlenir ve rota hemen yeniden hesaplanır. Yanlış basarsan haritada "Düzelt" → "Yön / kapalı yol"dan geri alırsın.</p>
+<p class="ip" id="inf-isikfix">Işık düzeltme: haritada "Düzelt"e bas. Yanlış ışığa dokununca kaldırılır, eksik ışık olan kavşağa dokununca eklenir; tekrar dokununca geri alınır.</p>
 </details>
 </div>
 <footer class="sign"><b>Berkan Türemen</b><span>– Aralık 2026 –</span></footer>
 <style>.sign{display:flex;flex-direction:column;align-items:center;gap:2px;margin:26px 0 6px;color:var(--mut);font-size:13px;text-align:center}.sign b{font-weight:600;color:var(--ink);opacity:.75;font-size:14px}</style>
+<div id="infoSh" class="ish" hidden role="dialog" aria-modal="true" aria-labelledby="ishT"><div class="ishB" id="ishB"></div><div class="ishP"><h3 id="ishT"></h3><div id="ishX"></div><button type="button" id="ishOk" class="btn secondary rp">Tamam</button></div></div>
+<style>
+.ip{display:none!important}
+.ib{display:inline-grid;place-items:center;width:26px;height:26px;min-height:0;padding:0;border-radius:50%;background:var(--khakiSoft);color:var(--khaki);font:italic 700 15px/1 Georgia,"Times New Roman",serif;margin-left:8px;flex:none;vertical-align:middle;position:relative}
+.ib::before{content:"";position:absolute;inset:-9px}
+.ib:active{filter:brightness(.92)}
+.sw{display:inline-flex;align-items:center}
+.lw{display:flex;align-items:center}
+.verdict{position:relative}.verdict .vt{padding-right:34px}
+.vib{position:absolute;top:14px;right:14px;margin:0;background:color-mix(in srgb,currentColor 14%,transparent);color:inherit}
+.irows{display:grid;gap:0;margin:0 0 10px}
+.irow{display:flex;align-items:center;justify-content:space-between;min-height:50px;font-size:16px;color:var(--ink);border-bottom:1px solid var(--line);text-align:left;padding:0 2px}
+.irow:last-child{border-bottom:0}.irow span{color:var(--mut);font-size:22px}
+.ish{position:fixed;inset:0;z-index:300;display:flex;align-items:flex-end;justify-content:center}
+.ish[hidden]{display:none}
+.ishB{position:absolute;inset:0;background:rgba(0,0,0,.38);animation:fadeIn .2s}
+.ishP{position:relative;width:100%;max-width:640px;max-height:78vh;overflow:auto;background:var(--card);border-radius:24px 24px 0 0;padding:22px 20px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -8px 30px rgba(0,0,0,.18);animation:shUp .28s var(--ease)}
+.ishP h3{margin:0 0 12px;font-size:20px;letter-spacing:-.01em;color:var(--ink)}
+.ishP p{margin:0 0 12px;font-size:15px;line-height:1.5;color:var(--ink)}
+.ishP .btn{margin-top:4px}
+.ishP .lv{display:inline-block;padding:1px 8px;border-radius:9px;background:var(--field);font-size:12px;font-weight:600;margin:0 4px}
+@media (orientation:landscape) and (max-height:560px){.ishP{max-height:92vh}}
+@keyframes shUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes fadeIn{from{opacity:0}}
+</style>
 </main>
 <style>
 main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
@@ -3430,6 +3459,17 @@ $('nav3dBtn').addEventListener('click',()=>{if(S.nav){S.nav.free=false;$('recent
 {const sp=$('splash');if(sp){let gone=false;const hide=()=>{if(gone)return;gone=true;sp.classList.add('out');setTimeout(()=>sp.remove(),450);};
   const minT=/[?&]g=/.test(location.href)?400:1000,el=Date.now()-(window.__sp0||Date.now());
   sp.addEventListener('pointerdown',hide);setTimeout(hide,Math.max(0,minT-el));}}
+
+// ---------- bilgi ("i") düğmeleri: açıklamalar ekranda değil, istenince küçük pencerede ----------
+function infoOpen(b){const x=$('ishX');x.textContent='';
+  for(const id of (b.dataset.ik||'').split(/\s+/)){const el=document.getElementById(id);if(!el)continue;const h=el.innerHTML.trim();if(!h)continue;
+    const p=document.createElement('p');p.innerHTML=h;p.querySelectorAll('[id]').forEach(e=>e.removeAttribute('id'));x.appendChild(p);}
+  if(!x.children.length){const p=document.createElement('p');p.textContent='Burada henüz gösterilecek bilgi yok.';x.appendChild(p);}
+  $('ishT').textContent=b.dataset.t||'Bilgi';$('infoSh').hidden=false;$('ishX').parentElement.scrollTop=0;buzz();}
+const infoClose=()=>{$('infoSh').hidden=true;};
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-ik]');if(!b)return;e.preventDefault();e.stopPropagation();infoOpen(b);},true);
+$('ishOk').addEventListener('click',()=>{buzz();infoClose();});$('ishB').addEventListener('click',infoClose);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('infoSh').hidden)infoClose();});
 }
 </script>
 </body>
