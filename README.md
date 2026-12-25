@@ -10,6 +10,23 @@ Tek bir HTML dosyası. Sunucu yok, hesap yok, reklam yok, takip yok. Bütün rot
 
 ---
 
+## Ekran görüntüleri
+
+<p align="center">
+  <img src="screenshots/04-navigasyon.png" width="100%" alt="Yatay navigasyon ekranı: haki rota çizgisi, dönüş kartı, Işıkta düğmesi, hız ve alttaki durum şeridi">
+</p>
+
+<p align="center">
+  <img src="screenshots/01-ana-ekran.png" width="24%" alt="Ana ekran: başlangıç, varış, kayıtlı yerler ve harita linki">
+  <img src="screenshots/02-rota-karakteri.png" width="24%" alt="Rota karakterleri ve her birinin süresi, pik saat, eşik, canlı trafik">
+  <img src="screenshots/03-sonuc.png" width="24%" alt="Sonuç: önerilen rota ile standart rota karşılaştırması">
+  <img src="screenshots/05-ayarlar.png" width="24%" alt="Ayarlar: her bölümde bilgi düğmesi">
+</p>
+
+<p align="center"><sub>Soldan: ana ekran · rota karakterleri (dört karakterin süresi aynı anda) · sonuç · ayarlar</sub></p>
+
+---
+
 ## Neden var?
 
 Büyük navigasyon uygulamaları "en hızlı rota"yı ararken iki şeyi hafife alır:
